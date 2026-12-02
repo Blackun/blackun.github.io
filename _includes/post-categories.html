@@ -1,0 +1,21 @@
+{%- comment -%}
+  글의 분류를 작게 표시합니다. include.post 에 글 객체를 넘겨 주세요.
+  분류별 주소는 아래 case 문에 추가하면 됩니다.
+{%- endcomment -%}
+{%- assign post_obj = include.post -%}
+{%- if post_obj.categories.size > 0 -%}
+<span class="post-cats">
+  {%- for cat in post_obj.categories -%}
+    {%- assign cat_url = '' -%}
+    {%- case cat -%}
+      {%- when 'AI' -%}{%- assign cat_url = '/ai/' -%}
+      {%- when '일상' -%}{%- assign cat_url = '/life/' -%}
+    {%- endcase -%}
+    {%- if cat_url != '' -%}
+  <a class="post-cat" href="{{ cat_url | relative_url }}">{{ cat }}</a>
+    {%- else -%}
+  <span class="post-cat">{{ cat }}</span>
+    {%- endif -%}
+  {%- endfor -%}
+</span>
+{%- endif -%}

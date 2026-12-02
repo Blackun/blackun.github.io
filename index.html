@@ -7,12 +7,16 @@ layout: default
 <ul class="post-list">
   {% for post in site.posts %}
   <li class="post-item">
-    <a class="post-link" href="{{ post.url | relative_url }}">
+    <div class="post-meta-row">
       <time class="post-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+      {% include post-categories.html post=post %}
+    </div>
+    <a class="post-link" href="{{ post.url | relative_url }}">
       <span class="post-name">{{ post.title }}</span>
     </a>
-    {% if post.excerpt and post.excerpt != "" %}
-    <p class="post-excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 120 }}</p>
+    {% assign excerpt_text = post.excerpt | strip_html | strip_newlines | strip %}
+    {% if excerpt_text != "" %}
+    <p class="post-excerpt">{{ excerpt_text | truncate: 120 }}</p>
     {% endif %}
   </li>
   {% endfor %}

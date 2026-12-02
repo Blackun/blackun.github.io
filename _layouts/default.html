@@ -20,7 +20,10 @@
     <header class="site-header">
       <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
       <nav class="site-nav">
-        <a href="{{ '/about/' | relative_url }}">소개</a>
+        <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} class="is-active" aria-current="page"{% endif %}>전체</a>
+        <a href="{{ '/ai/' | relative_url }}"{% if page.url == '/ai/' %} class="is-active" aria-current="page"{% endif %}>AI</a>
+        <a href="{{ '/life/' | relative_url }}"{% if page.url == '/life/' %} class="is-active" aria-current="page"{% endif %}>일상</a>
+        <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} class="is-active" aria-current="page"{% endif %}>소개</a>
       </nav>
     </header>
 
