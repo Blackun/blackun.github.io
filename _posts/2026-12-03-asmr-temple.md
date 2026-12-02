@@ -2,6 +2,7 @@
 title: "소리사원 (ASMR TEMPLE) — 함께 머무는 웹 3D 산사"
 date: 2026-12-03 00:25:00 +0900
 category: 일상
+excerpt: "설치도 가입도 없이 링크 하나로 들어서는 3D 산사. 낮에는 25분 집중으로, 밤에는 자연 소리 ASMR로 마음을 비웁니다."
 ---
 
 ![소리사원 입구 화면](/assets/images/asmr-temple-preview.png)
