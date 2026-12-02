@@ -1,4 +1,22 @@
 ---
-layout: home
-author_profile: true
+layout: default
 ---
+<p class="site-desc">{{ site.description }}</p>
+
+{% if site.posts.size > 0 %}
+<ul class="post-list">
+  {% for post in site.posts %}
+  <li class="post-item">
+    <a class="post-link" href="{{ post.url | relative_url }}">
+      <time class="post-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+      <span class="post-name">{{ post.title }}</span>
+    </a>
+    {% if post.excerpt and post.excerpt != "" %}
+    <p class="post-excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 120 }}</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">아직 글이 없습니다. <code>_posts/</code> 폴더에 마크다운 파일을 추가해 보세요.</p>
+{% endif %}

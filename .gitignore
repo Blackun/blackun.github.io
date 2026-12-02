@@ -1,0 +1,15 @@
+# Jekyll
+_site/
+_site
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# 로컬 빌드 흔적
+vendor/
+.bundle/
+Gemfile.lock
+
+# OS
+.DS_Store
+Thumbs.db
