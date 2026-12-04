@@ -218,7 +218,7 @@ body {
 .rc-walker {
   --rc-h: 40px;
   --walk-from: 148px;
-  --walk-dur: 3.2s;
+  --walk-dur: 9.5s;
   position: relative;
   z-index: 1;
   flex: 0 1 auto;
@@ -227,7 +227,7 @@ body {
   height: var(--rc-h);
   margin-left: 10px;
   pointer-events: none;
-  animation: rc-walk-in var(--walk-dur) cubic-bezier(0.33, 0.03, 0.3, 1) forwards;
+  animation: rc-walk-in var(--walk-dur) cubic-bezier(0.42, 0, 0.58, 1) forwards;
   will-change: transform, opacity;
 }
 
@@ -236,7 +236,30 @@ body {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: rc-body-bob 0.365s ease-in-out infinite;
+  animation: rc-body-bob 0.35s ease-in-out infinite;
+}
+
+/* 걷는 옆모습 → 도착하면 정면 앉은 모습으로 부드럽게 교대 */
+.rc-walk {
+  transition: opacity 0.25s ease;
+}
+
+.rc-sit {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.rc-walker.is-seated .rc-walk {
+  opacity: 0;
+}
+
+.rc-walker.is-seated .rc-sit {
+  opacity: 1;
 }
 
 .rc path {
@@ -268,12 +291,12 @@ body {
 
 .rc-leg-fn,
 .rc-leg-bf {
-  animation: rc-step-back 0.73s ease-in-out infinite;
+  animation: rc-step-back 0.7s ease-in-out infinite;
 }
 
 .rc-leg-ff,
 .rc-leg-bn {
-  animation: rc-step-a 0.73s ease-in-out infinite;
+  animation: rc-step-a 0.7s ease-in-out infinite;
 }
 
 .rc-tail {
@@ -282,35 +305,70 @@ body {
   animation: rc-tail-sway 3.4s ease-in-out infinite;
 }
 
-/* 도착하면 뒷다리를 접고 엉덩이를 내려 앉은 자세로 자리 잡습니다 */
-.rc-body {
-  transform-box: view-box;
-  transform-origin: 42px 57px;
-  transition: transform 0.55s cubic-bezier(0.3, 0.8, 0.3, 1);
-}
-
-.rc-walker.is-seated .rc-body {
-  transform: translateY(2.6px) rotate(3deg);
-}
-
-.rc-walker.is-seated .rc-leg-bn,
-.rc-walker.is-seated .rc-leg-bf {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.rc-walker.is-seated .rc-leg-fn,
-.rc-walker.is-seated .rc-leg-ff {
-  transform: rotate(-2.5deg);
-}
-
+/* 도착하면 걷는 동작을 멈춥니다 */
 .rc-walker.is-seated .rc,
 .rc-walker.is-seated .rc-leg {
   animation: none !important;
 }
 
-.rc-walker.is-seated .rc-tail {
-  animation: rc-tail-rest 7s ease-in-out infinite;
+/* ── 정면 앉은 라쿤 ───────────────────────── */
+
+/* 귀: 같은 색 두꺼운 테두리로 끝을 둥글게 */
+.rc-sd {
+  fill: #2f3236;
+  stroke: #2f3236;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.rc-sl {
+  fill: #c8c6c4;
+  stroke: #c8c6c4;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+/* 줄무늬 꼬리: 굵은 선으로 그리고 띠마다 색을 바꿉니다 */
+.rc-sit-tail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rc-sit-tail .rc-n {
+  stroke: #928a87;
+  stroke-width: 13;
+}
+
+.rc-sit-tail .rc-d {
+  stroke: #2f3236;
+  stroke-width: 11;
+}
+
+.rc-sit-tail .rc-l {
+  stroke: #c8c6c4;
+  stroke-width: 11;
+}
+
+.rc-muzzle-line {
+  fill: none;
+  stroke: #2f3236;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 앉아 있는 동안: 가끔 눈 깜빡임, 꼬리 살랑임 */
+.rc-walker.is-seated .rc-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rc-blink 6.5s ease-in-out infinite;
+}
+
+.rc-walker.is-seated .rc-sit-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: rc-sit-tail 5.5s ease-in-out infinite;
 }
 
 /* 헤더 메뉴·테마 스위치는 라쿤 앞(위)에 있어, 라쿤이 그 뒤에서 걸어 나옵니다 */
@@ -321,8 +379,35 @@ body {
 }
 
 /* 다크 모드: 어두운 배경에 묻히지 않게 톤을 올리고 은은한 밝은 외곽선 */
-:root[data-theme="dark"] .rc {
+:root[data-theme="dark"] .rc,
+:root[data-theme="dark"] .rc-sit {
   filter: drop-shadow(0 0 1.4px rgba(255, 255, 255, 0.4));
+}
+
+:root[data-theme="dark"] .rc-sd {
+  fill: #4b525c;
+  stroke: #4b525c;
+}
+
+:root[data-theme="dark"] .rc-sl {
+  fill: #dcdee2;
+  stroke: #dcdee2;
+}
+
+:root[data-theme="dark"] .rc-sit-tail .rc-n {
+  stroke: #aea8a4;
+}
+
+:root[data-theme="dark"] .rc-sit-tail .rc-d {
+  stroke: #4b525c;
+}
+
+:root[data-theme="dark"] .rc-sit-tail .rc-l {
+  stroke: #dcdee2;
+}
+
+:root[data-theme="dark"] .rc-muzzle-line {
+  stroke: #4b525c;
 }
 
 :root[data-theme="dark"] .rc-b {
@@ -346,7 +431,7 @@ body {
     transform: translateX(var(--walk-from));
     opacity: 0;
   }
-  12% {
+  2% {
     opacity: 1;
   }
   100% {
@@ -413,17 +498,28 @@ body {
   }
 }
 
-@keyframes rc-tail-rest {
+@keyframes rc-blink {
   0%,
-  62%,
+  91%,
   100% {
-    transform: rotate(-9deg);
+    transform: scaleY(1);
   }
-  74% {
-    transform: rotate(-13deg);
+  93.5%,
+  96% {
+    transform: scaleY(0.1);
   }
-  86% {
-    transform: rotate(-9deg);
+  98% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rc-sit-tail {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
   }
 }
 
@@ -983,7 +1079,9 @@ div.highlighter-rouge {
   .rc-walker,
   .rc,
   .rc-leg,
-  .rc-tail {
+  .rc-tail,
+  .rc-eye,
+  .rc-sit-tail {
     animation: none !important;
   }
 
