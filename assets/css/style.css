@@ -263,6 +263,7 @@ body {
 .rc-leg {
   transform-box: view-box;
   transform-origin: var(--px) var(--py);
+  transition: transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
 
 .rc-leg-fn,
@@ -281,38 +282,34 @@ body {
   animation: rc-tail-sway 3.4s ease-in-out infinite;
 }
 
-/* 도착하면 서 있던 모습이 사라지고 앉은 모습이 내려앉듯 나타납니다 */
-.rc-stand {
-  transition: opacity 0.22s ease;
+/* 도착하면 뒷다리를 접고 엉덩이를 내려 앉은 자세로 자리 잡습니다 */
+.rc-body {
+  transform-box: view-box;
+  transform-origin: 42px 57px;
+  transition: transform 0.55s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
 
-.rc-sit {
-  opacity: 0;
-  transform: translateY(-2.5px);
-  transform-origin: 50% 100%;
-  transition: opacity 0.26s ease, transform 0.55s cubic-bezier(0.22, 0.9, 0.25, 1);
+.rc-walker.is-seated .rc-body {
+  transform: translateY(2.4px) rotate(4deg);
 }
 
-.rc-walker.is-seated .rc-stand {
-  opacity: 0;
+.rc-walker.is-seated .rc-leg-bn,
+.rc-walker.is-seated .rc-leg-bf {
+  transform: rotate(19deg) translateY(1px);
 }
 
-.rc-walker.is-seated .rc-sit {
-  opacity: 1;
-  transform: translateY(0);
+.rc-walker.is-seated .rc-leg-fn,
+.rc-walker.is-seated .rc-leg-ff {
+  transform: rotate(-3deg);
 }
 
 .rc-walker.is-seated .rc,
-.rc-walker.is-seated .rc-leg,
-.rc-walker.is-seated .rc-tail {
+.rc-walker.is-seated .rc-leg {
   animation: none !important;
 }
 
-/* 앉은 뒤에는 꼬리만 가끔 살랑입니다 */
-.rc-sit-tail {
-  transform-box: view-box;
-  transform-origin: 92px 33px;
-  animation: rc-sit-tail 9s ease-in-out infinite;
+.rc-walker.is-seated .rc-tail {
+  animation: rc-tail-rest 7s ease-in-out infinite;
 }
 
 /* 헤더 메뉴·테마 스위치는 라쿤 앞(위)에 있어, 라쿤이 그 뒤에서 걸어 나옵니다 */
@@ -415,20 +412,17 @@ body {
   }
 }
 
-@keyframes rc-sit-tail {
+@keyframes rc-tail-rest {
   0%,
-  54%,
+  62%,
   100% {
-    transform: rotate(0deg);
-  }
-  64% {
-    transform: rotate(-4.5deg);
+    transform: rotate(-9deg);
   }
   74% {
-    transform: rotate(-1.5deg);
+    transform: rotate(-13deg);
   }
-  84% {
-    transform: rotate(0deg);
+  86% {
+    transform: rotate(-9deg);
   }
 }
 
@@ -975,8 +969,7 @@ div.highlighter-rouge {
   .rc-walker,
   .rc,
   .rc-leg,
-  .rc-tail,
-  .rc-sit-tail {
+  .rc-tail {
     animation: none !important;
   }
 
@@ -985,13 +978,9 @@ div.highlighter-rouge {
     opacity: 1;
   }
 
-  .rc-stand {
-    display: none;
-  }
-
-  .rc-sit {
-    opacity: 1;
-    transform: none;
+  .rc-body,
+  .rc-leg {
+    transition: none;
   }
 
   *,
