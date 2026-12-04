@@ -129,12 +129,14 @@ body {
   margin: 0 auto;
   padding: 13px 24px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
 }
 
 .site-title {
   margin-right: auto;
+  flex: 0 0 auto;
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -750,6 +752,42 @@ div.highlighter-rouge {
 
   img {
     border-radius: 12px;
+  }
+}
+
+/* 아주 좁은 휴대폰: 머리말을 한 줄에 유지 */
+@media (max-width: 420px) {
+  .header-inner {
+    padding: 9px 14px;
+    gap: 6px 8px;
+  }
+
+  .site-title {
+    font-size: 0.95rem;
+  }
+
+  .site-nav a {
+    padding: 4px 6px;
+    font-size: 0.82rem;
+  }
+
+  .theme-toggle {
+    width: 30px;
+    height: 30px;
+    font-size: 0.82rem;
+  }
+
+  .wrap {
+    padding: 0 14px;
+  }
+
+  .post-badge {
+    padding: 1px 8px;
+    font-size: 0.68rem;
+  }
+
+  .card-meta {
+    gap: 7px;
   }
 }
 
