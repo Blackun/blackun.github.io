@@ -41,8 +41,25 @@
     </main>
 
     <footer class="site-footer">
-      <p>&copy; {{ site.time | date: "%Y" }} {{ site.title }}</p>
+      <p>&copy; {{ site.time | date: "%Y" }} {{ site.title }}</p><span id="visit-counter" style="display: block; margin-top: 2px; color: #888; font-size: 0.85em;"></span>
     </footer>
   </div>
+  <script>
+    (function () {
+      var base = 'https://tallywire.cronpulse.workers.dev/hit/blackun-github-io/';
+      function todayKey() {
+        var kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        return 'day-' + kst.toISOString().slice(0, 10);
+      }
+      function hit(key) {
+        return fetch(base + key).then(function (res) { return res.json(); }).then(function (data) { return data.value; });
+      }
+      Promise.all([hit(todayKey()), hit('total')]).then(function (counts) {
+        var el = document.getElementById('visit-counter');
+        if (!el) return;
+        el.textContent = '오늘 ' + counts[0] + ' · 전체 ' + counts[1];
+      }).catch(function () {});
+    })();
+  </script>
 </body>
 </html>
