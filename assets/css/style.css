@@ -393,6 +393,10 @@ body {
   fill: #cdd1d6;
 }
 
+:root[data-theme="dark"] .rc-sit .rc-d {
+  fill: #383e47;
+}
+
 :root[data-theme="dark"] .rc-sit-tail .rc-l {
   stroke: #cdd1d6;
 }
