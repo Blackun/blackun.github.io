@@ -135,7 +135,7 @@ body {
 }
 
 .site-title {
-  margin-right: auto;
+  margin-right: 0;
   flex: 0 0 auto;
   font-size: 1.05rem;
   font-weight: 700;
@@ -204,68 +204,163 @@ body {
   outline-offset: 2px;
 }
 
-/* ── 걷는 라쿤 ────────────────────────────── */
+/* ── 걷는 라쿤 (인라인 SVG) ────────────────── */
 
-.walk-lane {
-  /* 라쿤이 멈추는 자리 = 머리말 제목(Blackun's Log)의 왼쪽 끝 */
-  --lane-edge: max(24px, calc((100vw - 760px) / 2 + 24px));
-  position: relative;
-  height: 66px;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-  pointer-events: none;
+.brand {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  margin-right: auto;
+  min-width: 0;
 }
 
-.walker {
-  position: absolute;
-  left: 0;
-  bottom: 3px;
-  height: 56px;
-  animation: walk-across 15s linear forwards;
+.rc-walker {
+  --rc-h: 40px;
+  --walk-from: 148px;
+  flex: 0 1 auto;
+  width: calc(var(--rc-h) * 1.938);
+  min-width: 38px;
+  height: var(--rc-h);
+  margin-left: 10px;
+  animation: rc-walk-in 2.2s cubic-bezier(0.33, 0.03, 0.3, 1) forwards;
   will-change: transform;
 }
 
-.walker img {
+.rc {
   display: block;
-  width: auto;
+  width: 100%;
   height: 100%;
-  margin: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  object-fit: contain;
-  transform-origin: 50% 92%;
-  animation: walk-step 0.5s ease-in-out 30;
+  overflow: visible;
+  animation: rc-body-bob 0.365s ease-in-out 6;
 }
 
-/* 다크 모드에서 어두운 다리·귀가 배경에 묻히지 않도록 은은한 밝은 외곽선 */
-:root[data-theme="dark"] .walker img {
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+.rc path {
+  stroke: none;
 }
 
-@keyframes walk-across {
+.rc-b {
+  fill: #716f71;
+}
+
+.rc-d {
+  fill: #2f3236;
+}
+
+.rc-n {
+  fill: #928a87;
+}
+
+.rc-l {
+  fill: #c8c6c4;
+}
+
+/* 다리: 엉덩이 지점을 축으로 앞뒤로 내딛습니다 */
+.rc-leg {
+  transform-box: view-box;
+  transform-origin: var(--px) var(--py);
+}
+
+.rc-leg-fn,
+.rc-leg-bf {
+  animation: rc-step-back 0.73s ease-in-out 3;
+}
+
+.rc-leg-ff,
+.rc-leg-bn {
+  animation: rc-step-a 0.73s ease-in-out 3;
+}
+
+.rc-tail {
+  transform-box: view-box;
+  transform-origin: 92px 33px;
+  animation: rc-tail-sway 3.4s ease-in-out infinite;
+}
+
+/* 다크 모드: 어두운 배경에 묻히지 않게 톤을 올리고 은은한 밝은 외곽선 */
+:root[data-theme="dark"] .rc {
+  filter: drop-shadow(0 0 1.4px rgba(255, 255, 255, 0.4));
+}
+
+:root[data-theme="dark"] .rc-b {
+  fill: #a4abb4;
+}
+
+:root[data-theme="dark"] .rc-d {
+  fill: #5c6672;
+}
+
+:root[data-theme="dark"] .rc-n {
+  fill: #c8c3bf;
+}
+
+:root[data-theme="dark"] .rc-l {
+  fill: #eceef1;
+}
+
+@keyframes rc-walk-in {
   from {
-    transform: translateX(calc(100vw + 140px));
+    transform: translateX(var(--walk-from));
   }
   to {
-    transform: translateX(var(--lane-edge));
+    transform: translateX(0);
   }
 }
 
-@keyframes walk-step {
-  0% {
-    transform: translateY(0) rotate(0deg);
+@keyframes rc-step-a {
+  0%,
+  100% {
+    transform: rotate(0deg);
   }
   25% {
-    transform: translateY(-4px) rotate(-3deg);
+    transform: rotate(10deg);
   }
   50% {
-    transform: translateY(0) rotate(0deg);
+    transform: rotate(0deg);
   }
   75% {
-    transform: translateY(-4px) rotate(3deg);
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes rc-step-back {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes rc-body-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-0.8px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-0.8px);
+  }
+}
+
+@keyframes rc-tail-sway {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
   }
 }
 
@@ -717,14 +812,10 @@ div.highlighter-rouge {
     font-size: 0.88rem;
   }
 
-  .walk-lane {
-    --lane-edge: 18px;
-    height: 54px;
-  }
-
-  .walker {
-    height: 44px;
-    bottom: 3px;
+  .rc-walker {
+    --rc-h: 30px;
+    --walk-from: 96px;
+    margin-left: 8px;
   }
 
   .wrap {
@@ -801,8 +892,10 @@ div.highlighter-rouge {
     gap: 7px;
   }
 
-  .walk-lane {
-    --lane-edge: 14px;
+  .rc-walker {
+    --rc-h: 24px;
+    --walk-from: 64px;
+    margin-left: 6px;
   }
 }
 
@@ -811,13 +904,12 @@ div.highlighter-rouge {
     scroll-behavior: auto;
   }
 
-  .walker {
+  .rc-walker,
+  .rc,
+  .rc-leg,
+  .rc-tail {
     animation: none !important;
-    transform: translateX(var(--lane-edge));
-  }
-
-  .walker img {
-    animation: none !important;
+    transform: none;
   }
 
   *,
