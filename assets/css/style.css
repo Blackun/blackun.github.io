@@ -207,8 +207,10 @@ body {
 /* ── 걷는 라쿤 ────────────────────────────── */
 
 .walk-lane {
+  /* 라쿤이 멈추는 자리 = 머리말 제목(Blackun's Log)의 왼쪽 끝 */
+  --lane-edge: max(24px, calc((100vw - 760px) / 2 + 24px));
   position: relative;
-  height: 38px;
+  height: 66px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   pointer-events: none;
@@ -217,44 +219,53 @@ body {
 .walker {
   position: absolute;
   left: 0;
-  bottom: 2px;
-  width: 34px;
-  height: 34px;
-  animation: walk-across 15s linear infinite;
+  bottom: 3px;
+  height: 56px;
+  animation: walk-across 15s linear forwards;
   will-change: transform;
 }
 
 .walker img {
   display: block;
-  width: 100%;
+  width: auto;
   height: 100%;
   margin: 0;
-  padding: 2px;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  box-shadow: 0 2px 6px rgba(15, 17, 21, 0.12);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   object-fit: contain;
-  transform-origin: 50% 90%;
-  animation: walk-bounce 0.55s ease-in-out infinite;
+  transform-origin: 50% 92%;
+  animation: walk-step 0.5s ease-in-out 30;
+}
+
+/* 다크 모드에서 어두운 다리·귀가 배경에 묻히지 않도록 은은한 밝은 외곽선 */
+:root[data-theme="dark"] .walker img {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
 }
 
 @keyframes walk-across {
   from {
-    transform: translateX(calc(100vw + 40px));
+    transform: translateX(calc(100vw + 140px));
   }
   to {
-    transform: translateX(-40px);
+    transform: translateX(var(--lane-edge));
   }
 }
 
-@keyframes walk-bounce {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-3deg);
+@keyframes walk-step {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(-3deg);
   }
   50% {
-    transform: translateY(-2px) rotate(3deg);
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(3deg);
   }
 }
 
@@ -707,13 +718,13 @@ div.highlighter-rouge {
   }
 
   .walk-lane {
-    height: 32px;
+    --lane-edge: 18px;
+    height: 54px;
   }
 
   .walker {
-    width: 28px;
-    height: 28px;
-    bottom: 2px;
+    height: 44px;
+    bottom: 3px;
   }
 
   .wrap {
@@ -789,6 +800,10 @@ div.highlighter-rouge {
   .card-meta {
     gap: 7px;
   }
+
+  .walk-lane {
+    --lane-edge: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -798,7 +813,7 @@ div.highlighter-rouge {
 
   .walker {
     animation: none !important;
-    transform: translateX(10px);
+    transform: translateX(var(--lane-edge));
   }
 
   .walker img {
