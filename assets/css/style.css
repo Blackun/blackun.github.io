@@ -290,17 +290,17 @@ body {
 }
 
 .rc-walker.is-seated .rc-body {
-  transform: translateY(2.4px) rotate(4deg);
+  transform: translateY(2.2px) rotate(3.5deg);
 }
 
 .rc-walker.is-seated .rc-leg-bn,
 .rc-walker.is-seated .rc-leg-bf {
-  transform: rotate(19deg) translateY(1px);
+  transform: rotate(15deg) translateY(0.6px);
 }
 
 .rc-walker.is-seated .rc-leg-fn,
 .rc-walker.is-seated .rc-leg-ff {
-  transform: rotate(-3deg);
+  transform: rotate(-2.5deg);
 }
 
 .rc-walker.is-seated .rc,
