@@ -218,13 +218,17 @@ body {
 .rc-walker {
   --rc-h: 40px;
   --walk-from: 148px;
+  --walk-dur: 3.2s;
+  position: relative;
+  z-index: 1;
   flex: 0 1 auto;
   width: calc(var(--rc-h) * 1.938);
   min-width: 38px;
   height: var(--rc-h);
   margin-left: 10px;
-  animation: rc-walk-in 2.2s cubic-bezier(0.33, 0.03, 0.3, 1) forwards;
-  will-change: transform;
+  pointer-events: none;
+  animation: rc-walk-in var(--walk-dur) cubic-bezier(0.33, 0.03, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 .rc {
@@ -232,7 +236,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: rc-body-bob 0.365s ease-in-out 6;
+  animation: rc-body-bob 0.365s ease-in-out infinite;
 }
 
 .rc path {
@@ -263,18 +267,59 @@ body {
 
 .rc-leg-fn,
 .rc-leg-bf {
-  animation: rc-step-back 0.73s ease-in-out 3;
+  animation: rc-step-back 0.73s ease-in-out infinite;
 }
 
 .rc-leg-ff,
 .rc-leg-bn {
-  animation: rc-step-a 0.73s ease-in-out 3;
+  animation: rc-step-a 0.73s ease-in-out infinite;
 }
 
 .rc-tail {
   transform-box: view-box;
   transform-origin: 92px 33px;
   animation: rc-tail-sway 3.4s ease-in-out infinite;
+}
+
+/* 도착하면 서 있던 모습이 사라지고 앉은 모습이 내려앉듯 나타납니다 */
+.rc-stand {
+  transition: opacity 0.22s ease;
+}
+
+.rc-sit {
+  opacity: 0;
+  transform: translateY(-2.5px);
+  transform-origin: 50% 100%;
+  transition: opacity 0.26s ease, transform 0.55s cubic-bezier(0.22, 0.9, 0.25, 1);
+}
+
+.rc-walker.is-seated .rc-stand {
+  opacity: 0;
+}
+
+.rc-walker.is-seated .rc-sit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rc-walker.is-seated .rc,
+.rc-walker.is-seated .rc-leg,
+.rc-walker.is-seated .rc-tail {
+  animation: none !important;
+}
+
+/* 앉은 뒤에는 꼬리만 가끔 살랑입니다 */
+.rc-sit-tail {
+  transform-box: view-box;
+  transform-origin: 92px 33px;
+  animation: rc-sit-tail 9s ease-in-out infinite;
+}
+
+/* 헤더 메뉴·테마 스위치는 라쿤 앞(위)에 있어, 라쿤이 그 뒤에서 걸어 나옵니다 */
+.site-nav,
+.theme-toggle {
+  position: relative;
+  z-index: 2;
 }
 
 /* 다크 모드: 어두운 배경에 묻히지 않게 톤을 올리고 은은한 밝은 외곽선 */
@@ -299,11 +344,16 @@ body {
 }
 
 @keyframes rc-walk-in {
-  from {
+  0% {
     transform: translateX(var(--walk-from));
+    opacity: 0;
   }
-  to {
+  12% {
+    opacity: 1;
+  }
+  100% {
     transform: translateX(0);
+    opacity: 1;
   }
 }
 
@@ -362,6 +412,23 @@ body {
   }
   50% {
     transform: rotate(2.2deg);
+  }
+}
+
+@keyframes rc-sit-tail {
+  0%,
+  54%,
+  100% {
+    transform: rotate(0deg);
+  }
+  64% {
+    transform: rotate(-4.5deg);
+  }
+  74% {
+    transform: rotate(-1.5deg);
+  }
+  84% {
+    transform: rotate(0deg);
   }
 }
 
@@ -908,8 +975,22 @@ div.highlighter-rouge {
   .rc-walker,
   .rc,
   .rc-leg,
-  .rc-tail {
+  .rc-tail,
+  .rc-sit-tail {
     animation: none !important;
+  }
+
+  .rc-walker {
+    transform: none;
+    opacity: 1;
+  }
+
+  .rc-stand {
+    display: none;
+  }
+
+  .rc-sit {
+    opacity: 1;
     transform: none;
   }
 
