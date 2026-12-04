@@ -384,6 +384,19 @@ body {
   filter: drop-shadow(0 0 1.4px rgba(255, 255, 255, 0.4));
 }
 
+/* 앉은 라쿤은 밝은 면적이 넓어, 어두운 배경에서 번지지 않게 살짝 낮춥니다 */
+:root[data-theme="dark"] .rc-sit {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.26));
+}
+
+:root[data-theme="dark"] .rc-sit .rc-l {
+  fill: #cdd1d6;
+}
+
+:root[data-theme="dark"] .rc-sit-tail .rc-l {
+  stroke: #cdd1d6;
+}
+
 :root[data-theme="dark"] .rc-sd {
   fill: #4b525c;
   stroke: #4b525c;
@@ -400,10 +413,6 @@ body {
 
 :root[data-theme="dark"] .rc-sit-tail .rc-d {
   stroke: #4b525c;
-}
-
-:root[data-theme="dark"] .rc-sit-tail .rc-l {
-  stroke: #dcdee2;
 }
 
 :root[data-theme="dark"] .rc-muzzle-line {
