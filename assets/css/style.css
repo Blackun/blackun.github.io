@@ -962,6 +962,19 @@ div.highlighter-rouge {
   }
 }
 
+/* 아주 좁은 휴대폰: 라쿤까지 한 줄에 유지 */
+@media (max-width: 380px) {
+  .site-nav a {
+    padding: 3px 4px;
+    font-size: 0.8rem;
+  }
+
+  .rc-walker {
+    --rc-h: 24px;
+    margin-left: 5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
