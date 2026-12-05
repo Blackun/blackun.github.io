@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[정산 × AI 시리즈 ①] 정산 예외 8%를 AI로 분류하기 — 수수료 차감·시차·분할 정산 원인 분석"
-date: 2026-12-06 00:10:00 +0900
+date: 2026-12-06 00:00:00 +0900
 category: AI
 tags: [정산-AI-시리즈, 정산, AI, Java, SpringBoot]
 ---
