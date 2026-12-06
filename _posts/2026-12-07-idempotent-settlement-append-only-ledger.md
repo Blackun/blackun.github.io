@@ -144,7 +144,8 @@ public record SettlementIntentKey(
 
     /** 하위 단계 키는 규칙으로만 파생한다: intent_id:debit, intent_id:payout:1 ... */
     public String derive(String stage) {
-        return "%s:%s:%d:%s".formatted(settlementBatchId, merchantId, lineNo, stage);
+        var intentId = "%s:%s:%d".formatted(settlementBatchId, merchantId, lineNo);
+        return intentId + ":" + stage;
     }
 }
 ```
@@ -152,6 +153,9 @@ public record SettlementIntentKey(
 상태는 `FAILED`와 `UNKNOWN`을 반드시 분리합니다. 그리고 전이 규칙을 enum 안에 두면, "타임아웃을 실패로 바꾸는" 실수를 컴파일 타임 이후 첫 실행에서 바로 잡을 수 있습니다.
 
 ```java
+import java.util.EnumSet;
+import java.util.Set;
+
 public enum PayoutStatus {
     PENDING,     // 의도만 기록됨 (외부 호출 전)
     IN_FLIGHT,   // PG·은행에 전송, 응답 대기
@@ -160,12 +164,15 @@ public enum PayoutStatus {
     FAILED,
     REVERSED;
 
+    private static final Set<PayoutStatus> AFTER_IN_FLIGHT =
+            EnumSet.of(SUCCEEDED, UNKNOWN, FAILED);
+
     public boolean canTransitionTo(PayoutStatus next) {
         return switch (this) {
-            case PENDING        -> next == IN_FLIGHT || next == FAILED;
-            case IN_FLIGHT      -> next == SUCCEEDED || next == UNKNOWN || next == FAILED;
-            case UNKNOWN        -> next == SUCCEEDED || next == FAILED;  // 외부 조회로만 확정
-            case SUCCEEDED      -> next == REVERSED;
+            case PENDING   -> next == IN_FLIGHT || next == FAILED;
+            case IN_FLIGHT -> AFTER_IN_FLIGHT.contains(next);
+            case UNKNOWN   -> next == SUCCEEDED || next == FAILED;  // 조회로만
+            case SUCCEEDED -> next == REVERSED;
             case FAILED, REVERSED -> false;
         };
     }
@@ -204,11 +211,13 @@ public class IdempotentPayoutService {
     }
 
     /** 입구: 같은 의도면 몇 번을 호출해도 결과는 하나다. */
-    public PayoutResult requestPayout(SettlementIntentKey intent, PayoutCommand command) {
+    public PayoutResult requestPayout(SettlementIntentKey intent,
+                                      PayoutCommand command) {
         String payoutKey = intent.derive("payout:1");
 
         try {
-            return tx.execute(status -> claimAndDebit(payoutKey, intent, command));
+            return tx.execute(
+                    status -> claimAndDebit(payoutKey, intent, command));
         } catch (DataIntegrityViolationException concurrentRetry) {
             // 동시 재시도가 먼저 UNIQUE(idempotency_key)를 잡았다.
             // 새로 만들지 않고, 기존 결과를 그대로 돌려준다.
@@ -223,7 +232,8 @@ public class IdempotentPayoutService {
                                        PayoutCommand command) {
         // 1) '의도'를 먼저 기록한다. saveAndFlush가 즉시 INSERT를 보내
         //    DB의 UNIQUE(idempotency_key) 제약을 이 트랜잭션 안에서 확인한다.
-        Payout payout = payouts.saveAndFlush(Payout.pending(payoutKey, intent, command));
+        Payout payout = payouts.saveAndFlush(
+                Payout.pending(payoutKey, intent, command));
 
         // 2) 원장 차감도 같은 트랜잭션, 같은 파생 규칙의 키로만 남긴다.
         ledger.save(LedgerEntry.debit(
@@ -255,15 +265,18 @@ public class IdempotentPayoutService {
             return;
         }
 
-        ProviderOutcome outcome = gateway.queryByProviderKey(payout.providerKey());
+        ProviderOutcome outcome =
+                gateway.queryByProviderKey(payout.providerKey());
         tx.executeWithoutResult(status -> {
-            Payout current = payouts.findByIdempotencyKey(payoutKey).orElseThrow();
+            Payout current =
+                    payouts.findByIdempotencyKey(payoutKey).orElseThrow();
             switch (outcome) {
                 case SUCCEEDED -> current.transitionTo(PayoutStatus.SUCCEEDED);
                 case FAILED -> current.transitionTo(PayoutStatus.FAILED);
-                case NOT_FOUND -> current.transitionTo(PayoutStatus.FAILED); // 흔적 없음이 확인된 경우에만
+                // PG에 흔적이 없음이 '확인된' 경우에만 실패로 확정한다.
+                case NOT_FOUND -> current.transitionTo(PayoutStatus.FAILED);
                 case STILL_UNKNOWN -> {
-                    // 아직 모른다. 상태를 그대로 두고, 오래된 UNKNOWN 알림만 올린다.
+                    // 아직 모른다. 상태는 그대로 두고 알림만 올린다.
                 }
             }
         });
@@ -336,15 +349,18 @@ public class LedgerEntry {
         this.reversalOf = reversalOf;
     }
 
-    public static LedgerEntry debit(String entryKey, String tenantId, String accountId,
-                                    BigDecimal amount, String sourceRef) {
+    public static LedgerEntry debit(String entryKey, String tenantId,
+                                    String accountId, BigDecimal amount,
+                                    String sourceRef) {
         return new LedgerEntry(tenantId, entryKey, accountId,
                 Direction.DEBIT, amount, sourceRef, null);
     }
 
     /** 오지급·취소: 원본 행을 고치지 않고, 반대 방향의 새 행을 쌓는다. */
-    public static LedgerEntry reversalOf(LedgerEntry original, String reversalEntryKey) {
-        return new LedgerEntry(original.tenantId, reversalEntryKey, original.accountId,
+    public static LedgerEntry reversalOf(LedgerEntry original,
+                                         String reversalEntryKey) {
+        return new LedgerEntry(
+                original.tenantId, reversalEntryKey, original.accountId,
                 original.direction.opposite(), original.amount,
                 original.sourceRef, original.entryKey);
     }
