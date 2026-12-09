@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "[Orca Bots 시리즈 ②] Security check 봇 붙이기 — PR 머지마다 시크릿·인증 누락 감시"
-date: 2026-12-10 07:30:00 +0900
+date: 2026-12-10 07:00:00 +0900
 category: AI
 tags: [Orca-Bots-시리즈, Orca, ClaudeCode, Security, SpringBoot]
 ---
