@@ -6,7 +6,10 @@ category: AI
 tags: [Orca-Bots-시리즈, Orca, ClaudeCode, CI, SpringBoot]
 ---
 
-> **시리즈 안내** Orca 공식 24개 봇 템플릿을 하나씩 실전 저장소에 붙여 보는 시리즈입니다. · **① CI failures (현재 글)**
+> **📌 Orca Bots 시리즈**
+> - ① **CI failures 봇 — 깨진 빌드가 일시적 오류인지 진짜 버그인지 가려내기 (현재 글)**
+> - ② [Security check 봇 — PR 머지마다 시크릿 유출·인증 누락·인젝션 자동 감시하기](https://blackun.github.io/2026/12/10/orca-bots-02-security-check/) (완료)
+> - ③ [Pull request review 봇 — 리뷰 요청마다 위험 변경·누락 테스트 짚어내기](https://blackun.github.io/2026/12/11/orca-bots-03-pr-review/) (완료)
 
 ![Orca Bots 사이드바(CI 감시 포함)와 승인 필요 화면 (한글화 예시)](/assets/images/orca-bots-01-hero-kr.png)
 

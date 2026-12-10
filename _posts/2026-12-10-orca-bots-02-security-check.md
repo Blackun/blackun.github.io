@@ -6,10 +6,10 @@ category: AI
 tags: [Orca-Bots-시리즈, Orca, ClaudeCode, Security, SpringBoot]
 ---
 
-> **[Orca Bots 시리즈]**
-> - [① `CI failures` — CI 실패 원인 분류·수정 봇](/2026/12/08/orca-bots-01-ci-failures/) (완료)
-> - **② `Security check` — PR 머지·주간 보안 점검 봇 (현재 글)**
-> - ③ 다음 편에서 이어집니다.
+> **📌 Orca Bots 시리즈**
+> - ① [CI failures 봇 — 깨진 빌드가 일시적 오류인지 진짜 버그인지 가려내기](https://blackun.github.io/2026/12/08/orca-bots-01-ci-failures/) (완료)
+> - ② **Security check 봇 — PR 머지마다 시크릿 유출·인증 누락·인젝션 자동 감시하기 (현재 글)**
+> - ③ [Pull request review 봇 — 리뷰 요청마다 위험 변경·누락 테스트 짚어내기](https://blackun.github.io/2026/12/11/orca-bots-03-pr-review/) (완료)
 
 1편에서 PR이 깨질 때마다 원인을 짚어 주는 `CI failures` 봇을 붙였다면, 2편에서는 **코드가 이미 머지된 뒤**를 지키는 **`Security check` 봇**을 다룹니다.
 
