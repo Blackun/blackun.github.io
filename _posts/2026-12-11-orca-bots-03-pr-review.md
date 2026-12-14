@@ -10,6 +10,8 @@ tags: [Orca-Bots-시리즈, Orca, ClaudeCode, CodeReview, SpringBoot]
 > - ① [CI failures 봇 — 깨진 빌드가 일시적 오류인지 진짜 버그인지 가려내기](https://blackun.github.io/2026/12/08/orca-bots-01-ci-failures/) (완료)
 > - ② [Security check 봇 — PR 머지마다 시크릿 유출·인증 누락·인젝션 자동 감시하기](https://blackun.github.io/2026/12/10/orca-bots-02-security-check/) (완료)
 > - ③ **Pull request review 봇 — 리뷰 요청마다 위험 변경·누락 테스트 짚어내기 (현재 글)**
+> - ④ [Docs upkeep · Release notes 봇 — 머지된 PR과 어긋난 문서를 자동 탐지하고 릴리스 노트 초안 뽑기](https://blackun.github.io/2026/12/14/orca-bots-04-docs-upkeep-and-release-notes/) (완료)
+> - ⑤ 다음 편에서 이어집니다 (예정)
 
 ---
 
