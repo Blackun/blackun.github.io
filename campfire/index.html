@@ -5,12 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0d12">
-<title>숲속 캠핑 모닥불 — 불멍 ASMR</title>
-<meta name="description" content="브라우저에서 바로 피우는 숲속 캠핑 모닥불. 노을·깊은 밤·새벽 안개·비 오는 밤 네 가지 분위기와 모닥불·빗소리·밤바람·풀벌레 네 채널 ASMR 믹서, 장작 넣기·고민 태우기·타이머를 담았습니다.">
-<meta property="og:title" content="숲속 캠핑 모닥불 — 불멍 ASMR">
-<meta property="og:description" content="장작 타는 소리와 밤바람, 풀벌레가 함께 앉아 있는 숲속 캠핑 모닥불. 설치 없이 브라우저에서 바로.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://blackun.github.io/campfire/">
+<title>숲속 캠핑 모닥불</title>
 <style>
 :root{
   --body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
@@ -78,6 +73,17 @@ h1,h2,p{margin:0}
 .brand p{
   margin-top:2px;font-size:10px;letter-spacing:.10em;color:rgba(255,214,170,.58);
 }
+.wxchip{
+  display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px 2px 7px;border-radius:999px;
+  max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  background:rgba(14,10,8,.40);border:1px solid rgba(255,190,130,.15);
+  font-family:var(--num);font-size:9.5px;letter-spacing:.01em;color:rgba(255,226,196,.72);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .2s ease,border-color .2s ease,opacity .2s ease;
+}
+.wxchip .ic{font-size:10px;line-height:1;flex:none}
+.wxchip[aria-busy="true"]{opacity:.5}
+.wxchip:active{background:rgba(255,150,70,.22);border-color:rgba(255,180,110,.42)}
 .chip{
   display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:12px;flex:none;
   background:var(--panel);border:1px solid var(--line);color:var(--ink);
@@ -91,16 +97,6 @@ h1,h2,p{margin:0}
   0%,100%{box-shadow:var(--sh), 0 0 0 0 rgba(255,150,60,0)}
   50%{box-shadow:var(--sh), 0 0 0 6px rgba(255,150,60,.10), 0 0 22px rgba(255,130,50,.30)}
 }
-
-.topright{display:grid;gap:5px;justify-items:end;min-width:0}
-.backlink{
-  display:inline-flex;align-items:center;gap:3px;max-width:100%;
-  padding:2px 4px;border-radius:7px;text-decoration:none;
-  font-size:10.5px;letter-spacing:.01em;color:rgba(255,214,178,.58);
-  white-space:nowrap;transition:color .2s ease;
-  text-shadow:0 1px 6px rgba(0,0,0,.7);
-}
-.backlink:hover,.backlink:focus-visible{color:#FFE1C0;outline:none}
 
 /* ---------------- dock ---------------- */
 .dock{
@@ -374,14 +370,14 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
     <div class="brand-txt">
       <h1>숲속 캠핑 모닥불</h1>
       <p class="num" id="stats">장작 0 · 고민 0</p>
+      <button class="wxchip" id="wxChip" type="button" aria-label="실시간 날씨를 다시 확인합니다">
+        <span class="ic" id="wxIcon" aria-hidden="true">🕗</span><span id="wxTxt">실시간 · 확인 중</span>
+      </button>
     </div>
   </div>
-  <div class="topright">
-    <button class="chip" id="soundChip" type="button" aria-pressed="false" aria-label="소리 켜기">
-      <span class="ic" id="soundIcon">🔈</span><span id="soundLbl">소리 켜기</span>
-    </button>
-    <a class="backlink" href="/">← Blackun's Log</a>
-  </div>
+  <button class="chip" id="soundChip" type="button" aria-pressed="false" aria-label="소리 켜기">
+    <span class="ic" id="soundIcon">🔈</span><span id="soundLbl">소리 켜기</span>
+  </button>
 </header>
 
 <div class="timer-float" id="timerFloat" hidden>
@@ -471,10 +467,9 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
     </div>
     <p class="eyebrow">Forest campfire · ASMR</p>
     <h2>숲속 캠핑 모닥불</h2>
-    <p class="intro-sub">이어폰을 끼고 불을 피워 보세요.<br>장작 타는 소리와 밤바람, 풀벌레가 함께 앉아 있습니다.</p>
+    <p class="intro-sub" id="introSub">이어폰을 끼고 불을 피워 보세요.<br>장작 타는 소리와 밤바람, 풀벌레가 함께 앉아 있습니다.</p>
     <button class="btn-go big" id="introStart" type="button">🎧 불 피우기</button>
     <button class="btn-quiet" id="introQuiet" type="button">소리 없이 둘러보기</button>
-    <a class="tiny-link" href="/">← Blackun's Log로 돌아가기</a>
   </div>
 </div>
 
@@ -499,7 +494,7 @@ function byId(id){ return document.getElementById(id); }
 
 /* ------------------------------ 저장 ------------------------------ */
 var KEYS = {
-  mood:'cf_mood', fire:'cf_vol_fire', rain:'cf_vol_rain', wind:'cf_vol_wind',
+  mode:'cf_mode', fire:'cf_vol_fire', rain:'cf_vol_rain', wind:'cf_vol_wind',
   cricket:'cf_vol_cricket', logs:'cf_logs_burned', worries:'cf_worries_burned'
 };
 function lsGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
@@ -508,7 +503,7 @@ function lsNum(k){ var v = lsGet(k); if(v === null) return null; var n = parseIn
 
 /* ------------------------------ 상태 ------------------------------ */
 var state = {
-  mood: 'night',
+  mode: 'live',              /* live | day | night | rain | snow */
   vol: { fire: 70, rain: 0, wind: 32, cricket: 26 },
   logs: 0,
   worries: 0,
@@ -517,13 +512,29 @@ var state = {
   zen: false
 };
 
-/* ------------------------------ 무드 팔레트 ------------------------------ */
-var MOOD_LIST = [
-  { id:'dusk',  label:'노을',      sub:'18:00' },
-  { id:'night', label:'깊은 밤',    sub:'24:00' },
-  { id:'dawn',  label:'새벽 안개',  sub:'05:00' },
-  { id:'rain',  label:'비 오는 밤',  sub:'RAIN'  }
+/* 지금 화면에 반영되는 값 — 0 이면 아님, 1 이면 그러함 */
+var vis = {
+  day: 1, fire: 0, rain: 0, snow: 0,
+  t: { day: 1, fire: 0, rain: 0, snow: 0 }
+};
+var scene = { dayF: 1, kind: 'clear', at: 0 };
+
+/* 지금 비가 오는 정도 (0~1, 부드럽게 따라온다) — 비가 오면 모닥불은 꺼지고 라쿤은 텐트로 들어간다 */
+function rainAmount(){ return clamp(vis.rain, 0, 1); }
+var TENT_SLEEP_AT = 0.35;   /* 이만큼 비가 오면 라쿤은 텐트 안 */
+
+/* ------------------------------ 장면 선택 ------------------------------ */
+var MODE_LIST = [
+  { id:'live',  label:'실시간', icon:'🕗',  sub:'LIVE'  },
+  { id:'day',   label:'낮',     icon:'☀️', sub:'DAY'   },
+  { id:'night', label:'밤',     icon:'🌙', sub:'NIGHT' },
+  { id:'rain',  label:'비',     icon:'🌧️', sub:'RAIN'  },
+  { id:'snow',  label:'눈',     icon:'❄️', sub:'SNOW'  }
 ];
+var MODE_MAP = {};
+(function(){
+  for(var i = 0; i < MODE_LIST.length; i++) MODE_MAP[MODE_LIST[i].id] = MODE_LIST[i];
+})();
 
 var PALETTES = {
   dusk: {
@@ -568,6 +579,66 @@ var PALETTES = {
   }
 };
 
+/* 낮과 눈 — 해가 떠 있는 숲, 눈 덮인 숲 */
+PALETTES.day = {
+  skyTop:[66,124,190], skyMid:[104,160,208], skyLow:[164,196,218], skyHorizon:[212,226,224],
+  glow:{ x:.70, y:.34, r:.54, c:[255,242,200], a:.30 },
+  moon:0, stars:0,
+  mistA:.12, mistC:[204,220,226],
+  farC:[96,122,108], midC:[54,76,60], nearC:[20,32,24],
+  groundNear:[60,76,50], groundFar:[126,148,114],
+  cloudA:.24, cloudC:[240,246,250],
+  ambient:1, fireflies:0
+};
+PALETTES.dayRain = {
+  skyTop:[78,94,104], skyMid:[98,114,124], skyLow:[128,142,148], skyHorizon:[158,168,168],
+  glow:{ x:.55, y:.60, r:.50, c:[198,210,214], a:.12 },
+  moon:0, stars:0,
+  mistA:.44, mistC:[176,190,194],
+  farC:[68,84,80], midC:[38,52,50], nearC:[14,22,22],
+  groundNear:[38,46,42], groundFar:[84,94,86],
+  cloudA:.60, cloudC:[132,146,152],
+  ambient:.8, fireflies:0
+};
+PALETTES.daySnow = {
+  skyTop:[116,136,164], skyMid:[148,164,186], skyLow:[184,194,206], skyHorizon:[212,218,222],
+  glow:{ x:.62, y:.40, r:.55, c:[240,244,248], a:.20 },
+  moon:0, stars:0,
+  mistA:.40, mistC:[212,220,228],
+  farC:[104,116,120], midC:[70,82,86], nearC:[40,52,58],
+  groundNear:[176,182,190], groundFar:[206,212,220],
+  cloudA:.52, cloudC:[226,232,240],
+  ambient:.9, fireflies:0
+};
+PALETTES.nightSnow = {
+  skyTop:[14,20,36], skyMid:[24,32,52], skyLow:[42,52,74], skyHorizon:[70,82,102],
+  glow:{ x:.70, y:.36, r:.30, c:[190,206,236], a:.15 },
+  moon:.55, stars:.28,
+  mistA:.30, mistC:[150,166,190],
+  farC:[44,54,68], midC:[28,36,48], nearC:[12,18,26],
+  groundNear:[88,96,112], groundFar:[124,134,152],
+  cloudA:.40, cloudC:[96,110,132],
+  ambient:.4, fireflies:2
+};
+
+/* 모든 팔레트가 같은 키를 갖도록 — 해·눈·연기 */
+(function(){
+  var extra = {
+    day:       { sun:1,   snow:0, smokeC:[214,222,226], smokeA:.34 },
+    dayRain:   { sun:.12, snow:0, smokeC:[206,214,216], smokeA:.30 },
+    daySnow:   { sun:.3,  snow:1, smokeC:[226,231,236], smokeA:.30 },
+    nightSnow: { sun:0,   snow:1, smokeC:[150,162,180], smokeA:.13 },
+    dusk:      { sun:.65, snow:0, smokeC:[200,186,180], smokeA:.20 },
+    night:     { sun:0,   snow:0, smokeC:[128,144,168], smokeA:.10 },
+    dawn:      { sun:.35, snow:0, smokeC:[198,210,222], smokeA:.16 },
+    rain:      { sun:0,   snow:0, smokeC:[122,140,148], smokeA:.12 }
+  };
+  for(var k in extra){
+    if(!PALETTES[k]) continue;
+    for(var f in extra[k]) PALETTES[k][f] = extra[k][f];
+  }
+})();
+
 function clonePal(p){
   var o = {};
   for(var k in p){
@@ -590,14 +661,252 @@ function mixPal(cur, tgt, k){
     }
   }
 }
+function blendPal(a, b, k){
+  var o = clonePal(a);
+  if(k > 0.001) mixPal(o, b, k);
+  return o;
+}
 
 /* ------------------------------ 캔버스 ------------------------------ */
 var canvas = byId('scene');
 var ctx = canvas.getContext('2d', { alpha:false });
 var W = 0, H = 0, DPR = 1;
 
-var P = clonePal(PALETTES[state.mood]);   // 현재(보간 중) 팔레트
-var targetMood = state.mood;
+var P = clonePal(PALETTES.night);        /* 지금 그려지는 팔레트 */
+var targetPal = clonePal(PALETTES.night); /* 향해 가는 팔레트 */
+
+/* =====================================================================
+   실시간 시간 · 날씨 — 화성시 남양읍 (Asia/Seoul)
+   해의 고도로 낮과 밤을 정하고, 날씨는 Open-Meteo 를 직접 물어 온다.
+   ===================================================================== */
+var TZ_MIN = 540;                                    /* KST = UTC+9 */
+var PLACE = { lat: 37.21, lon: 126.82, meridian: 135 };
+
+function kstParts(t){
+  var d = new Date((t === undefined ? Date.now() : t) + TZ_MIN * 60000);
+  return { y:d.getUTCFullYear(), mo:d.getUTCMonth(), da:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes() };
+}
+function clockMin(t){
+  var p = kstParts(t);
+  return p.h * 60 + p.mi;
+}
+function clockText(t){
+  var p = kstParts(t);
+  return (p.h < 10 ? '0' : '') + p.h + ':' + (p.mi < 10 ? '0' : '') + p.mi;
+}
+function dayOfYear(p){
+  return Math.round((Date.UTC(p.y, p.mo, p.da) - Date.UTC(p.y, 0, 1)) / 86400000) + 1;
+}
+/* 태양 고도로 오늘의 일출·일몰 (KST 분) */
+function sunTimes(t){
+  var p = kstParts(t);
+  var rad = Math.PI / 180;
+  var decl = 23.44 * Math.sin(rad * (360 / 365) * (dayOfYear(p) - 81));
+  var cosH = (Math.cos(rad * 90.833) - Math.sin(rad * PLACE.lat) * Math.sin(rad * decl)) /
+             (Math.cos(rad * PLACE.lat) * Math.cos(rad * decl));
+  var H = Math.acos(clamp(cosH, -1, 1)) / rad;
+  var noon = 720 + (PLACE.meridian - PLACE.lon) * 4;
+  return { rise: noon - H * 4, set: noon + H * 4, noon: noon };
+}
+/* 0 = 한밤, 1 = 한낮 (해 뜨고 진 뒤 16분에 걸쳐 부드럽게) */
+function sunDayFactor(t){
+  var s = sunTimes(t), m = clockMin(t), RAMP = 16;
+  if(m <= s.rise || m >= s.set) return 0;
+  return clamp(Math.min(m - s.rise, s.set - m) / RAMP, 0, 1);
+}
+
+/* Open-Meteo WMO 날씨 코드 */
+var WMO = {
+  0:['맑음','☀️','clear'], 1:['대체로 맑음','🌤️','cloud'], 2:['구름 조금','⛅','cloud'], 3:['흐림','☁️','cloud'],
+  45:['안개','🌫️','fog'], 48:['짙은 안개','🌫️','fog'],
+  51:['이슬비','🌦️','rain'], 53:['이슬비','🌦️','rain'], 55:['이슬비','🌧️','rain'],
+  56:['얼은 비','🌧️','rain'], 57:['얼은 비','🌧️','rain'],
+  61:['비','🌧️','rain'], 63:['비','🌧️','rain'], 65:['강한 비','🌧️','rain'],
+  66:['얼은 비','🌧️','rain'], 67:['얼은 비','🌧️','rain'],
+  71:['눈','🌨️','snow'], 73:['눈','🌨️','snow'], 75:['많은 눈','❄️','snow'], 77:['싸락눈','❄️','snow'],
+  80:['소나기','🌦️','rain'], 81:['소나기','🌧️','rain'], 82:['강한 소나기','⛈️','rain'],
+  85:['소나기 눈','🌨️','snow'], 86:['많은 눈','❄️','snow'],
+  95:['뇌우','⛈️','rain'], 96:['뇌우','⛈️','rain'], 99:['뇌우','⛈️','rain']
+};
+var wx = { ok:false, temp:null, code:null, isDay:null, precip:null, at:0, stale:false, busy:false, tried:false, failAt:0 };
+
+function wxInfo(){
+  if(!wx.ok || wx.code === null) return { kind:'clear', label:'', icon:'', known:false };
+  var row = WMO[wx.code] || ['흐림', '☁️', 'cloud'];
+  var kind = row[2];
+  if(kind === 'rain' && wx.temp !== null && wx.temp <= 2) kind = 'snow';
+  var night = (wx.isDay !== null) ? (wx.isDay === 0) : (scene.dayF <= 0.5);
+  if(night && kind === 'clear') return { kind:kind, label:row[0], icon:'🌙', known:true };
+  return { kind:kind, label:row[0], icon:row[1], known:true };
+}
+function clearPal(f){
+  if(f >= 0.55) return blendPal(PALETTES.dusk, PALETTES.day, (f - 0.55) / 0.45);
+  return blendPal(PALETTES.night, PALETTES.dusk, f / 0.55);
+}
+function applyScene(){
+  var info = wxInfo();
+  var dayF;
+  if(state.mode === 'day') dayF = 1;
+  else if(state.mode === 'night') dayF = 0;
+  else dayF = sunDayFactor();
+
+  var kind = info.kind;
+  if(state.mode === 'rain') kind = 'rain';
+  else if(state.mode === 'snow') kind = 'snow';
+
+  var pal = clearPal(dayF);
+  var rainPal = blendPal(PALETTES.rain, PALETTES.dayRain, dayF);
+  if(kind === 'rain' || kind === 'fog'){
+    pal = rainPal;
+  } else if(kind === 'snow'){
+    pal = blendPal(PALETTES.nightSnow, PALETTES.daySnow, dayF);
+  } else if(kind === 'cloud'){
+    pal = blendPal(pal, rainPal, 0.42);
+  }
+
+  scene.dayF = dayF;
+  scene.kind = kind;
+  scene.at = Date.now();
+  targetPal = pal;
+
+  vis.t.day = dayF;
+  vis.t.fire = (kind === 'rain') ? 0 : (1 - dayF);   /* 비가 오면 장작에 불이 붙지 않는다 */
+  vis.t.rain = kind === 'rain' ? 1 : 0;
+  vis.t.snow = kind === 'snow' ? 1 : 0;
+}
+
+function updateWxChip(){
+  var ic = byId('wxIcon'), tx = byId('wxTxt'), chip = byId('wxChip');
+  if(!ic || !tx) return;
+  var info = wxInfo();
+  var isDay = scene.dayF > 0.5;
+  if(state.mode === 'live'){
+    ic.textContent = isDay ? '☀️' : '🌙';
+    if(info.known){
+      tx.textContent = (isDay ? '낮' : '밤') + ' · ' + info.icon + ' ' + info.label +
+        (wx.temp === null ? '' : ' ' + Math.round(wx.temp) + '°');
+    } else {
+      tx.textContent = (isDay ? '낮' : '밤') + ' · ' + (wx.tried ? '날씨 연결 안 됨' : '날씨 확인 중');
+    }
+  } else {
+    var m = MODE_MAP[state.mode];
+    ic.textContent = m ? m.icon : '🕗';
+    tx.textContent = '미리보기 · ' + (m ? m.label : '실시간');
+  }
+  if(chip) chip.setAttribute('aria-busy', wx.busy ? 'true' : 'false');
+}
+
+var rainArrived = false;
+function onRainArrived(){
+  if(rainArrived) return;
+  rainArrived = true;
+  if(state.vol.rain < 45) setVol('rain', 45);
+  toast('밖에 비가 옵니다 · 모닥불은 꺼지고 라쿤은 텐트로 들어갔어요');
+  updateWxChip();
+}
+
+/* 바깥 날씨 — Open-Meteo 를 브라우저에서 바로 묻는다.
+   10분 동안은 받아 둔 답을 메모리·localStorage 캐시에서 그대로 쓰고,
+   연결이 안 되면 마지막으로 받아 둔 값으로 물러난다. */
+var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.21&longitude=126.82&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul';
+var WX_KEY = 'cf_wx_cache';
+var WX_TTL = 600000;      /* 10분 — 이 시간 안의 값은 다시 부르지 않는다 */
+var WX_FAIL_TTL = 90000;  /* 바깥 호출이 실패한 뒤 이만큼은 다시 시도하지 않는다 */
+var wxMem = null;
+
+function wxCached(){
+  if(wxMem) return wxMem;
+  var raw = lsGet(WX_KEY);
+  if(!raw) return null;
+  try{
+    var o = JSON.parse(raw);
+    if(o && typeof o === 'object' && typeof o.at === 'number' && typeof o.code === 'number'){
+      wxMem = o;
+      return o;
+    }
+  }catch(e){}
+  return null;
+}
+function wxStore(o){
+  wxMem = o;
+  try{ lsSet(WX_KEY, JSON.stringify(o)); }catch(e){}
+}
+function wxApply(v, stale){
+  var wasRain = scene.kind === 'rain';
+  wx.ok = true;
+  wx.temp = (typeof v.temp === 'number') ? v.temp : null;
+  wx.code = (typeof v.code === 'number') ? v.code : null;
+  wx.isDay = (typeof v.isDay === 'number') ? v.isDay : null;
+  wx.precip = null;
+  wx.at = v.at;
+  wx.stale = !!stale;
+  wx.busy = false;
+  wx.tried = false;
+  applyScene();
+  updateWxChip();
+  if(!wasRain && scene.kind === 'rain' && state.mode === 'live') onRainArrived();
+}
+
+function fetchWeather(){
+  if(!window.fetch){
+    if(!wx.tried){ wx.tried = true; updateWxChip(); }
+    return;
+  }
+  var now = Date.now();
+  var c = wxCached();
+  if(c && now - c.at < WX_TTL){
+    if(!wx.ok || wx.at !== c.at || wx.stale) wxApply(c, false);
+    return;
+  }
+  if(wx.busy) return;
+  if(wx.failAt && now - wx.failAt < WX_FAIL_TTL) return;
+  wx.busy = true;
+  updateWxChip();
+  var ctrl = null, timer = null;
+  try{
+    if(window.AbortController){
+      ctrl = new AbortController();
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000);
+    }
+  } catch(e){ ctrl = null; }
+  window.fetch(WX_URL, ctrl ? { cache:'no-store', signal: ctrl.signal } : { cache:'no-store' })
+    .then(function(r){
+      if(!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    })
+    .then(function(raw){
+      if(timer) clearTimeout(timer);
+      var cur = raw && raw.current;
+      if(!cur || typeof cur.weather_code !== 'number') throw new Error('no data');
+      var entry = {
+        at: Date.now(),
+        temp: (typeof cur.temperature_2m === 'number') ? cur.temperature_2m : null,
+        code: cur.weather_code,
+        isDay: (typeof cur.is_day === 'number') ? cur.is_day : null
+      };
+      wxStore(entry);
+      wx.failAt = 0;
+      wx.busy = false;
+      wxApply(entry, false);
+    })
+    .catch(function(){
+      if(timer) clearTimeout(timer);
+      wx.busy = false;
+      wx.failAt = Date.now();
+      var old = wxCached();
+      if(old){
+        /* 못 받아도 마지막으로 받아 둔 값이 있으면 그걸 보여 준다 */
+        wxApply(old, true);
+      } else if(!wx.ok){
+        wx.tried = true;
+        wx.at = Date.now();
+        updateWxChip();
+      } else {
+        wx.stale = true;
+        updateWxChip();
+      }
+    });
+}
 
 /* blob 스프라이트 캐시 */
 var blobCache = new Map();
@@ -651,6 +960,14 @@ function layout(){
   G.tentX = Math.max(G.fireX - G.pitRx - G.tentW * 0.55, G.tentW * 0.48 + W * 0.02);
   G.tentY = G.fireY - H * 0.055;
 
+  /* 라쿤이 앉을 자리 — 화덕 오른쪽, 불을 바라보는 자리 */
+  G.racX = Math.min(G.fireX + G.pitRx * 2.15, W - 36);
+  G.racY = G.fireY + G.pitRy * 0.32;
+  G.racS = Math.max(0.30, G.pitRx * 1.30 / 100);
+  G.racMinX = G.fireX + G.pitRx * 1.42;
+  G.racMaxX = Math.min(W - 24, G.racX + G.pitRx * 1.05);
+  if(G.racMaxX < G.racMinX + 8) G.racMaxX = Math.min(W - 20, G.racMinX + 8);
+
   buildTrees();
   buildStars();
   buildGrass();
@@ -658,7 +975,9 @@ function layout(){
   buildMist();
   buildFireflies();
   buildRain();
+  buildSnow();
   buildRipples();
+  racPlace(true);
 }
 
 function buildSideTrees(){
@@ -791,6 +1110,17 @@ function buildRain(){
   }
 }
 function buildRipples(){ G.ripples = []; G.splashes = []; }
+function buildSnow(){
+  G.flakes = [];
+  var n = Math.round(clamp(W / 3.0, 100, 340));
+  for(var i = 0; i < n; i++){
+    G.flakes.push({
+      x: rnd(-W * 0.06, W * 1.06), y: rnd(-H * 0.25, H * 1.02),
+      r: rnd(0.7, 2.4), v: rnd(14, 44), ph: rnd(0, TAU), sp: rnd(0.5, 1.5), z: rnd(0.35, 1)
+    });
+  }
+  G.smoke = [];
+}
 
 /* =====================================================================
    모닥불 상태
@@ -832,15 +1162,37 @@ function drawSky(){
   ctx.restore();
 }
 
+function drawSun(t){
+  var s = P.sun;
+  if(s < 0.02) return;
+  var prog = 0.42;
+  if(state.mode !== 'day'){
+    var st = sunTimes();
+    prog = clamp((clockMin() - st.rise) / Math.max(1, st.set - st.rise), 0, 1);
+  }
+  var x = W * (0.11 + 0.78 * prog);
+  var y = G.horizon - (G.horizon - H * 0.055) * Math.sin(Math.PI * prog);
+  var r = clamp(H * 0.028, 13, 30);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  blob([255, 236, 186], x, y, r * 10, 0.16 * s);
+  blob([255, 244, 208], x, y, r * 3.6, 0.20 * s);
+  ctx.restore();
+  ctx.globalAlpha = clamp(0.34 * s, 0, 1);
+  ctx.fillStyle = '#FFF7E0';
+  ctx.beginPath(); ctx.arc(x, y, r * 0.86, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
 function drawStars(t){
-  var vis = P.stars;
-  if(vis < 0.02) return;
+  var a0 = P.stars;
+  if(a0 < 0.02) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for(var i = 0; i < G.stars.length; i++){
     var s = G.stars[i];
     var tw = 0.55 + 0.45 * Math.sin(t * s.sp + s.ph);
-    var a = vis * (s.big ? 1 : 0.62) * tw;
+    var a = a0 * (s.big ? 1 : 0.62) * tw;
     if(a <= 0.02) continue;
     var r = s.big ? s.r * 1.7 : s.r;
     if(s.big) blob([206,224,255], s.x, s.y, r * 7, a * 0.30);
@@ -983,6 +1335,16 @@ function drawGround(){
   ctx.fillStyle = g;
   ctx.fillRect(0, G.horizon - 1, W, H - G.horizon + 2);
 
+  /* 눈이 쌓인 땅 */
+  if(P.snow > 0.02){
+    var sn = ctx.createLinearGradient(0, G.horizon, 0, H * 1.02);
+    sn.addColorStop(0, 'rgba(226,234,244,' + (0.24 * P.snow) + ')');
+    sn.addColorStop(0.5, 'rgba(230,238,248,' + (0.44 * P.snow) + ')');
+    sn.addColorStop(1, 'rgba(238,244,252,' + (0.54 * P.snow) + ')');
+    ctx.fillStyle = sn;
+    ctx.fillRect(0, G.horizon - 1, W, H - G.horizon + 2);
+  }
+
   var grassCol = rgb(mixc(P.groundNear, [0, 0, 0], 0.42));
   ctx.strokeStyle = grassCol;
   ctx.lineWidth = 1;
@@ -997,16 +1359,24 @@ function drawGround(){
       ctx.lineTo(tuft.x + 1.5 + tuft.lean * tuft.h * 0.9, tuft.y - tuft.h * 0.75);
     }
   }
-  ctx.globalAlpha = 0.5;
+  ctx.globalAlpha = 0.5 * (1 - 0.72 * P.snow);
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  ctx.fillStyle = rgb(mixc(P.groundNear, P.nearC, 0.45));
+  var rockCol = rgb(mixc(P.groundNear, P.nearC, 0.45));
+  ctx.fillStyle = rockCol;
   for(var r = 0; r < G.rocks.length; r++){
     var rk = G.rocks[r];
+    ctx.fillStyle = rockCol;
     ctx.beginPath();
     ctx.ellipse(rk.x, rk.y, rk.r, rk.r * 0.62, 0, 0, TAU);
     ctx.fill();
+    if(P.snow > 0.05){
+      ctx.fillStyle = 'rgba(240,247,255,' + (0.78 * P.snow) + ')';
+      ctx.beginPath();
+      ctx.ellipse(rk.x, rk.y - rk.r * 0.16, rk.r * 0.94, rk.r * 0.40, 0, 0, TAU);
+      ctx.fill();
+    }
   }
 }
 
@@ -1025,7 +1395,7 @@ function drawMist(t, layer){
 /* =====================================================================
    그리기 — 텐트
    ===================================================================== */
-function drawTent(t, L){
+function drawTent(t, L, fr){
   var cx = G.tentX, by = G.tentY, hh = G.tentH, ww = G.tentW;
   var R1 = { x: cx, y: by - hh };
   var F1 = { x: cx - ww * 0.46, y: by };
@@ -1033,6 +1403,10 @@ function drawTent(t, L){
   var R2 = { x: cx + ww * 0.11, y: by - hh * 0.93 };
   var B2 = { x: cx + ww * 0.46, y: by - hh * 0.07 };
   var flick = 0.86 + 0.14 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 3.1 + 1.2);
+  var dayLift = clamp(vis.day, 0, 1) * 0.66;                 /* 낮에는 천이 밝다 (비 와서 불이 꺼져도 밤엔 어둡게) */
+  var dl = 0.10 + 0.90 * clamp(fr, 0, 1);                   /* 모닥불이 꺼지면 문 안 불빛도 꺼진다 */
+  var lit = mixc(P.skyHorizon, [246, 234, 210], 0.32);
+  function tc(c, k){ return rgb(mixc(c, lit, dayLift * (k === undefined ? 1 : k))); }
 
   /* 바닥 그림자 */
   ctx.fillStyle = 'rgba(0,0,0,0.40)';
@@ -1041,17 +1415,17 @@ function drawTent(t, L){
   ctx.fill();
 
   /* 오른쪽(먼 쪽) 옆면 — 불빛을 받는 쪽 */
-  ctx.fillStyle = rgb(mixc([74, 54, 42], P.midC, 0.26));
+  ctx.fillStyle = tc([74, 54, 42], 0.9);
   ctx.beginPath();
   ctx.moveTo(F2.x, F2.y); ctx.lineTo(B2.x, B2.y); ctx.lineTo(R2.x, R2.y); ctx.lineTo(R1.x, R1.y);
   ctx.closePath(); ctx.fill();
 
   /* 정면 천막 삼각형 */
   var g3 = ctx.createLinearGradient(cx + ww * 0.44, by, cx - ww * 0.46, by - hh * 0.62);
-  g3.addColorStop(0, rgb(mixc([176, 132, 90], P.midC, 0.10)));
-  g3.addColorStop(0.45, rgb(mixc([118, 86, 62], P.midC, 0.20)));
-  g3.addColorStop(0.80, rgb(mixc([76, 58, 46], P.midC, 0.28)));
-  g3.addColorStop(1, rgb(mixc([52, 42, 36], P.midC, 0.32)));
+  g3.addColorStop(0, tc([176, 132, 90], 0.35));
+  g3.addColorStop(0.45, tc([118, 86, 62], 0.7));
+  g3.addColorStop(0.80, tc([76, 58, 46], 0.9));
+  g3.addColorStop(1, tc([52, 42, 36], 1));
   ctx.fillStyle = g3;
   ctx.beginPath();
   ctx.moveTo(F1.x, F1.y); ctx.lineTo(F2.x, F2.y); ctx.lineTo(R1.x, R1.y);
@@ -1068,9 +1442,9 @@ function drawTent(t, L){
   /* 문 — 안쪽 따뜻한 불빛 */
   var dL = cx - ww * 0.18, dR = cx + ww * 0.18, dTop = by - hh * 0.56;
   var gd = ctx.createLinearGradient(cx, by, cx, dTop);
-  gd.addColorStop(0, 'rgba(255,206,138,' + clamp(0.86 * flick, 0, 1) + ')');
-  gd.addColorStop(0.32, 'rgba(255,170,84,' + clamp(0.50 * flick, 0, 1) + ')');
-  gd.addColorStop(0.70, 'rgba(208,112,42,' + clamp(0.18 * flick, 0, 1) + ')');
+  gd.addColorStop(0, 'rgba(255,206,138,' + clamp(0.86 * flick * dl, 0, 1) + ')');
+  gd.addColorStop(0.32, 'rgba(255,170,84,' + clamp(0.50 * flick * dl, 0, 1) + ')');
+  gd.addColorStop(0.70, 'rgba(208,112,42,' + clamp(0.18 * flick * dl, 0, 1) + ')');
   gd.addColorStop(1, 'rgba(160,80,28,0)');
   ctx.fillStyle = gd;
   ctx.beginPath();
@@ -1095,9 +1469,9 @@ function drawTent(t, L){
   /* 랜턴 빛 번짐 */
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  blob([255, 178, 96], cx + ww * 0.02, by - hh * 0.22, ww * 0.40, 0.26 * flick);
+  blob([255, 178, 96], cx + ww * 0.02, by - hh * 0.22, ww * 0.40, 0.26 * flick * dl);
   /* 불빛이 닿는 오른쪽 테두리 */
-  ctx.strokeStyle = 'rgba(255,166,92,' + (0.18 + 0.16 * (L - 0.8)) + ')';
+  ctx.strokeStyle = 'rgba(255,166,92,' + clamp((0.18 + 0.16 * (L - 0.8)) * dl, 0, 0.6) + ')';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(F2.x, F2.y); ctx.lineTo(B2.x, B2.y); ctx.lineTo(R2.x, R2.y);
@@ -1108,6 +1482,15 @@ function drawTent(t, L){
   ctx.strokeStyle = 'rgba(255,222,184,0.18)';
   ctx.lineWidth = 1.1;
   ctx.beginPath(); ctx.moveTo(R1.x, R1.y); ctx.lineTo(R2.x, R2.y); ctx.stroke();
+
+  /* 지붕에 앉은 눈 */
+  if(P.snow > 0.05){
+    ctx.strokeStyle = 'rgba(246,250,255,' + (0.88 * P.snow) + ')';
+    ctx.lineWidth = Math.max(1.5, hh * 0.040);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(R1.x, R1.y + 1); ctx.lineTo(R2.x, R2.y + 1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(R1.x, R1.y + 1); ctx.lineTo(F1.x, F1.y); ctx.stroke();
+  }
 
   /* 마감선 — 배경과 분리 */
   ctx.strokeStyle = 'rgba(0,0,0,0.38)';
@@ -1129,6 +1512,65 @@ function drawTent(t, L){
   ctx.fillStyle = 'rgba(20,16,14,0.8)';
   ctx.fillRect(cx - ww * 0.805, by + hh * 0.045, 2, 4);
   ctx.fillRect(cx + ww * 0.975, by - hh * 0.015, 2, 4);
+}
+
+/* ---------------------------------------------------------------------
+   비 올 때의 텐트 — 라쿤이 안에서 자고 있다
+   따뜻한 랜턴 불빛과 함께 z · Z 가 느긋하게 떠오른다.
+   --------------------------------------------------------------------- */
+function drawTentSleep(t, rf){
+  if(rf < 0.02) return;
+  var cx = G.tentX, by = G.tentY, hh = G.tentH, ww = G.tentW;
+  var flick = 0.90 + 0.08 * Math.sin(t * 1.6) + 0.035 * Math.sin(t * 4.3 + 1.1);
+
+  /* 문 안쪽 — 따뜻한 랜턴 불빛이 천에 번진다 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  blob([255, 198, 128], cx + ww * 0.01, by - hh * 0.22, ww * 0.48, 0.30 * rf * flick);
+  blob([255, 172, 94], cx + ww * 0.01, by - hh * 0.09, ww * 0.30, 0.20 * rf * flick);
+  blob([255, 188, 120], cx - ww * 0.02, by - hh * 0.60, ww * 0.32, 0.09 * rf);
+  ctx.restore();
+
+  /* 문가에 놓인 작은 랜턴 */
+  ctx.save();
+  ctx.globalAlpha = clamp(0.92 * rf, 0, 1);
+  ctx.fillStyle = 'rgba(255,236,198,0.95)';
+  ctx.beginPath();
+  ctx.ellipse(cx - ww * 0.17, by - hh * 0.29, ww * 0.034, hh * 0.030, 0, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  /* 문가에 웅크린 라쿤 실루엣 */
+  ctx.save();
+  ctx.globalAlpha = clamp(0.32 * rf, 0, 1);
+  ctx.fillStyle = '#2A1A10';
+  ctx.beginPath();
+  ctx.ellipse(cx + ww * 0.05, by - hh * 0.055, ww * 0.12, hh * 0.078, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  /* 쿨쿨 — z · Z 가 떠오른다 */
+  for(var i = 0; i < 3; i++){
+    var p = (t * 0.26 + i / 3) % 1;
+    var a = Math.sin(Math.PI * clamp(p, 0, 1));
+    if(a < 0.03) continue;
+    var zp = 8 + p * 19;
+    var zx = cx + ww * 0.12 + Math.sin(p * 3.2 + i * 1.9) * ww * 0.09 + p * ww * 0.11;
+    var zy = by - hh * (0.96 + p * 0.52);
+    ctx.save();
+    ctx.globalAlpha = clamp(a * rf * 0.92, 0, 1);
+    ctx.font = '600 ' + zp.toFixed(1) + 'px "Jua", "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var ch = p > 0.55 ? 'Z' : 'z';
+    ctx.strokeStyle = 'rgba(20,26,38,0.34)';
+    ctx.lineWidth = 2.2;
+    ctx.strokeText(ch, zx, zy);
+    ctx.fillStyle = '#EAF2FF';
+    ctx.fillText(ch, zx, zy);
+    ctx.restore();
+  }
 }
 
 /* =====================================================================
@@ -1173,8 +1615,9 @@ function drawLog(x, y, len, th, ang, glow){
   ctx.restore();
 }
 
-function drawFirePit(t, L){
+function drawFirePit(t, L, fr){
   var fx = G.fireX, fy = G.fireY, rx = G.pitRx, ry = G.pitRy;
+  fr = clamp(fr, 0, 1);
 
   /* 그을린 땅 */
   var sg = ctx.createRadialGradient(fx, fy + ry * 0.1, rx * 0.1, fx, fy + ry * 0.1, rx * 1.45);
@@ -1204,17 +1647,70 @@ function drawFirePit(t, L){
     ctx.fill();
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,132,52,' + (0.09 + 0.17 * L) + ')';
+    ctx.fillStyle = 'rgba(255,132,52,' + (0.03 + 0.20 * L * fr) + ')';
     ctx.beginPath();
     ctx.ellipse(sx - Math.cos(a) * sr * 0.22, sy - sr * 0.18, sr * 0.72, sr * 0.44, 0, 0, TAU);
     ctx.fill();
     ctx.restore();
+    if(P.snow > 0.05){
+      ctx.fillStyle = 'rgba(242,248,255,' + (0.80 * P.snow) + ')';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - sr * 0.34, sr * 0.94, sr * 0.52, 0, 0, TAU);
+      ctx.fill();
+    }
   }
 
   /* 장작 */
-  drawLog(fx - rx * 0.18, fy - ry * 0.10, rx * 1.05, Math.max(3, rx * 0.11), -0.30, L);
-  drawLog(fx + rx * 0.16, fy - ry * 0.16, rx * 0.98, Math.max(3, rx * 0.10), 0.26, L);
-  drawLog(fx + rx * 0.02, fy - ry * 0.26, rx * 0.86, Math.max(2.6, rx * 0.085), 0.02, L * 0.8);
+  drawLog(fx - rx * 0.18, fy - ry * 0.10, rx * 1.05, Math.max(3, rx * 0.11), -0.30, L * fr);
+  drawLog(fx + rx * 0.16, fy - ry * 0.16, rx * 0.98, Math.max(3, rx * 0.10), 0.26, L * fr);
+  drawLog(fx + rx * 0.02, fy - ry * 0.26, rx * 0.86, Math.max(2.6, rx * 0.085), 0.02, L * fr * 0.8);
+
+  /* 불이 꺼진 낮 — 재만 남은 화덕 */
+  if(fr < 0.9){
+    var ash = (0.9 - fr) / 0.9;
+    var rf = rainAmount();
+    var wet = 1 - 0.55 * rf;                            /* 비에 젖으면 재가 가라앉아 어둡다 */
+    var ashC = mixc([228, 224, 216], [96, 108, 112], rf);
+    var ashC2 = mixc([148, 142, 136], [58, 70, 76], rf);
+    ctx.save();
+    var ag = ctx.createRadialGradient(fx, fy - ry * 0.10, rx * 0.05, fx, fy - ry * 0.10, rx * 0.95);
+    ag.addColorStop(0, rgba(ashC, 0.34 * ash * wet));
+    ag.addColorStop(0.55, rgba(ashC2, 0.20 * ash * wet));
+    ag.addColorStop(1, 'rgba(90,86,82,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy - ry * 0.10, rx * 0.95, ry * 1.30, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* 비에 젖은 장작 — 검게 가라앉고 물기가 번들거린다 */
+  var rainF = rainAmount();
+  if(rainF > 0.03){
+    ctx.save();
+    ctx.globalAlpha = clamp(0.52 * rainF, 0, 1);
+    ctx.fillStyle = 'rgba(12,20,24,0.60)';
+    ctx.beginPath();
+    ctx.ellipse(fx, fy - ry * 0.16, rx * 0.60, ry * 0.82, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    /* 빗물이 번들거리는 결 */
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = clamp(0.20 * rainF, 0, 0.45);
+    ctx.strokeStyle = 'rgba(176,204,218,1)';
+    ctx.lineWidth = Math.max(1, rx * 0.022);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(fx - rx * 0.60, fy - ry * 0.20);
+    ctx.lineTo(fx - rx * 0.16, fy - ry * 0.40);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(fx + rx * 0.08, fy - ry * 0.30);
+    ctx.lineTo(fx + rx * 0.52, fy - ry * 0.12);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   /* 장작더미 (오른쪽) */
   var px = fx + rx * 1.62, py = fy + ry * 0.5;
@@ -1292,12 +1788,13 @@ function spawnEmbers(count, opts){
   }
 }
 
-function updateFire(t, dt, L){
+function updateFire(t, dt, L, fr){
   var W_ = G.fireW;
+  fr = clamp(fr === undefined ? 1 : fr, 0, 1);
   fire.boost = Math.max(0, fire.boost - dt * 0.55);
 
   /* 불꽃 덩어리 */
-  fire.spawnAcc += dt * (32 + 50 * clamp(L - 0.55, 0, 1.1));
+  fire.spawnAcc += dt * (32 + 50 * clamp(L - 0.55, 0, 1.1)) * fr;
   while(fire.spawnAcc >= 1 && fire.lobes.length < 70){
     fire.spawnAcc -= 1;
     fire.lobes.push(newLobe());
@@ -1312,7 +1809,7 @@ function updateFire(t, dt, L){
   }
 
   /* 불티 */
-  if(Math.random() < dt * (7 + 12 * clamp(L - 0.6, 0, 1))) spawnEmbers(1, { up: 1.15 });
+  if(Math.random() < dt * (7 + 12 * clamp(L - 0.6, 0, 1)) * fr) spawnEmbers(1, { up: 1.15 });
   for(var e = fire.embers.length - 1; e >= 0; e--){
     var em = fire.embers[e];
     em.life += dt;
@@ -1323,8 +1820,12 @@ function updateFire(t, dt, L){
   }
 }
 
-function drawFire(t, dt, L){
+function drawFire(t, dt, L, fr){
+  fr = clamp(fr === undefined ? 1 : fr, 0, 1);
+  if(fr < 0.015) return;
   var fx = G.fireX, fy = G.fireY - G.pitRy * 0.22, W_ = G.fireW, H_ = G.fireH;
+  var boost = fire.boost * fr;
+  L = L * fr;
 
   /* 장작 아래 잔불 */
   ctx.save();
@@ -1338,7 +1839,7 @@ function drawFire(t, dt, L){
   ctx.ellipse(fx, fy + G.pitRy * 0.2, W_ * 1.50, W_ * 0.55, 0, 0, TAU);
   ctx.fill();
 
-  var fh = H_ * clamp(0.88 * L + 0.30 * fire.boost, 0.45, 1.30);
+  var fh = H_ * clamp(0.88 * L + 0.30 * boost, 0.45, 1.30);
   var sway1 = Math.sin(t * 1.9) * W_ * 0.075 + Math.sin(t * 3.6 + 1.2) * W_ * 0.035;
   var sway2 = Math.sin(t * 2.6 + 2.1) * W_ * 0.10;
   var sway3 = Math.sin(t * 2.2 + 4.0) * W_ * 0.10;
@@ -1434,8 +1935,9 @@ function drawFireflies(t){
 }
 
 var rainState = { amount: 0 };
+var snowState = { amount: 0 };
 function updateRain(dt){
-  var target = Math.max(state.vol.rain / 100, targetMood === 'rain' ? 0.42 : 0);
+  var target = Math.max(state.vol.rain / 100, vis.rain);
   rainState.amount += (target - rainState.amount) * Math.min(1, dt * 2.4);
   var amt = rainState.amount;
   if(amt < 0.02){ G.ripples.length = 0; return; }
@@ -1497,6 +1999,79 @@ function drawRain(t){
   ctx.restore();
 }
 
+/* ------------------------------ 눈 ------------------------------ */
+function updateSnow(t, dt){
+  if(!G.flakes) return;
+  snowState.amount += (vis.snow - snowState.amount) * Math.min(1, dt * 1.8);
+  var amt = snowState.amount;
+  if(amt < 0.01) return;
+  for(var i = 0; i < G.flakes.length; i++){
+    var f = G.flakes[i];
+    f.y += f.v * (0.45 + 0.55 * amt) * dt;
+    f.x += (Math.sin(t * f.sp + f.ph) * 13 + 9) * f.z * dt;
+    if(f.y > H * 1.03){ f.y = rnd(-H * 0.14, -4); f.x = rnd(-W * 0.06, W * 1.06); }
+    if(f.x > W * 1.07) f.x -= W * 1.14;
+    else if(f.x < -W * 0.07) f.x += W * 1.14;
+  }
+}
+function drawSnow(t){
+  var amt = snowState.amount;
+  if(amt < 0.01 || !G.flakes) return;
+  var n = Math.round(G.flakes.length * clamp(amt, 0, 1));
+  ctx.save();
+  for(var i = 0; i < n; i++){
+    var f = G.flakes[i];
+    var a = (0.32 + 0.52 * f.z) * amt;
+    if(f.z > 0.78) blob([228, 238, 255], f.x, f.y, f.r * 5.5, a * 0.20);
+    ctx.globalAlpha = clamp(a, 0, 1);
+    ctx.fillStyle = '#F5F9FF';
+    ctx.beginPath(); ctx.arc(f.x, f.y, Math.max(0.5, f.r * f.z), 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/* ------------------------------ 연기 ------------------------------ */
+function updateSmoke(t, dt){
+  if(!G.smoke) G.smoke = [];
+  var fr = clamp(vis.fire, 0, 1);
+  G.smokeAcc = (G.smokeAcc || 0) + dt * (0.6 + 3.0 * (1 - fr)) * (1 - 0.80 * rainAmount());
+  while(G.smokeAcc >= 1 && G.smoke.length < 44){
+    G.smokeAcc -= 1;
+    var spread = G.fireW * 0.24;
+    G.smoke.push({
+      x: G.fireX + rnd(-spread, spread),
+      y: G.fireY - G.pitRy * 0.4 - rnd(0, G.fireH * 0.10),
+      r: G.fireH * rnd(0.06, 0.12),
+      vy: -G.fireH * rnd(0.09, 0.20),
+      vx: rnd(-3, 6),
+      ph: rnd(0, TAU),
+      life: 0,
+      max: rnd(4.5, 8.5)
+    });
+  }
+  for(var i = G.smoke.length - 1; i >= 0; i--){
+    var s = G.smoke[i];
+    s.life += dt;
+    if(s.life >= s.max){ G.smoke.splice(i, 1); continue; }
+    s.y += s.vy * dt;
+    s.x += (s.vx + Math.sin(t * 0.55 + s.ph) * 7) * dt;
+    s.r += 4.2 * dt;
+  }
+}
+function drawSmoke(t){
+  if(!G.smoke || !G.smoke.length) return;
+  var fr = clamp(vis.fire, 0, 1);
+  var base = P.smokeA * (0.78 + 0.50 * (1 - fr)) * (1 - 0.72 * rainAmount());
+  for(var i = 0; i < G.smoke.length; i++){
+    var s = G.smoke[i];
+    var p = s.life / s.max;
+    var a = Math.sin(Math.PI * p) * base;
+    if(a < 0.004) continue;
+    blob(P.smokeC, s.x + Math.sin(t * 0.8 + s.ph) * 5, s.y, s.r, a, 0.86);
+  }
+}
+
 /* =====================================================================
    장작 던지기 · 고민 태우기 연출
    ===================================================================== */
@@ -1553,37 +2128,636 @@ function burnBurst(){
   state.worries += 1;
   lsSet(KEYS.worries, state.worries);
   renderStats();
-  fire.boost = Math.min(2.6, fire.boost + 1.25);
-  spawnEmbers(64, { power: 1.45, up: 1.35, spread: 0.5 });
-  crackleNow(1.25);
-  thumpNow(0.8);
-  toast(pick(['고민이 재가 되었습니다', '불이 다 태워 버렸습니다', '연기되어 숲으로 사라졌습니다']));
+  if(vis.fire > 0.15){
+    fire.boost = Math.min(2.6, fire.boost + 1.25);
+    spawnEmbers(64, { power: 1.45, up: 1.35, spread: 0.5 });
+    crackleNow(1.25);
+    thumpNow(0.8);
+  }
+  if(rainAmount() > TENT_SLEEP_AT){
+    toast(pick(['고민은 빗물에 쓸려 사라졌습니다', '비가 재를 씻어 갔습니다', '빗소리에 묻혀 흘러갔습니다']));
+  } else {
+    toast(pick(['고민이 재가 되었습니다', '불이 다 태워 버렸습니다', '연기되어 숲으로 사라졌습니다']));
+    racCheer();
+  }
 }
 function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* =====================================================================
+   라쿤 — 모닥불 옆 친구 (모동숲처럼 살아 있게)
+   ===================================================================== */
+var rac = {
+  x: 0, home: 0, face: -1,
+  mode: 'sit', modeT: 0, hold: 4,
+  walkFrom: 0, walkTo: 0, walkT: 0, walkDur: 1, walkPh: 0,
+  pawUp: 0.2, pawUpT: 0.2,
+  cup: 0, cupT: 0,
+  stick: 0, stickT: 0, hasStick: false,
+  headTilt: 0, headTiltT: 0,
+  eyeOpen: 1, eyeOpenT: 1,
+  blinkVal: 0, blinkNext: 3,
+  earVal: 0, earNext: 2,
+  bob: 0, breathe: 0, lookPh: 0,
+  hopY: 0, hopV: 0,
+  emote: null,
+  zzz: [], zzzAcc: 0
+};
+
+function bez2(a, b, c, tt){
+  var mt = 1 - tt;
+  return {
+    x: mt * mt * a.x + 2 * mt * tt * b.x + tt * tt * c.x,
+    y: mt * mt * a.y + 2 * mt * tt * b.y + tt * tt * c.y
+  };
+}
+function racPlace(now){
+  if(!G.racX) return;
+  rac.home = G.racX;
+  if(now || !rac.x) rac.x = G.racX;
+  rac.x = clamp(rac.x, G.racMinX, G.racMaxX);
+}
+function racSetMode(m){
+  rac.mode = m;
+  rac.modeT = 0;
+  if(m === 'warm'){
+    rac.hold = rnd(7, 13); rac.pawUpT = 1; rac.cupT = 0;
+    rac.hasStick = Math.random() < 0.35; rac.stickT = rac.hasStick ? 1 : 0;
+    rac.headTiltT = 0.04; rac.eyeOpenT = 1;
+  } else if(m === 'cup'){
+    rac.hold = rnd(5, 9); rac.pawUpT = 0.55; rac.cupT = 1; rac.stickT = 0;
+    rac.headTiltT = 0.07; rac.eyeOpenT = 0.95;
+  } else if(m === 'look'){
+    rac.hold = rnd(3, 6); rac.pawUpT = 0.18; rac.cupT = 0; rac.stickT = 0;
+    rac.eyeOpenT = 1; rac.lookPh = rnd(0, TAU);
+  } else if(m === 'doze'){
+    rac.hold = rnd(6, 11); rac.pawUpT = 0.10; rac.cupT = 0; rac.stickT = 0;
+    rac.headTiltT = 0.30; rac.eyeOpenT = 0.04;
+  } else if(m === 'react'){
+    rac.hold = 1.8; rac.pawUpT = 0.95; rac.cupT = 0; rac.stickT = 0;
+    rac.headTiltT = -0.10; rac.eyeOpenT = 1;
+  } else {
+    rac.hold = rnd(3, 6); rac.pawUpT = 0.15; rac.cupT = 0; rac.stickT = 0;
+    rac.headTiltT = 0.02; rac.eyeOpenT = 1;
+  }
+}
+function racStartWalk(){
+  var span = Math.max(10, G.racMaxX - G.racMinX);
+  var tx = G.racMinX + Math.random() * span;
+  if(Math.abs(tx - rac.x) < 14) tx = clamp(tx + (Math.random() < 0.5 ? 30 : -30), G.racMinX, G.racMaxX);
+  rac.mode = 'walk';
+  rac.modeT = 0;
+  rac.hold = 0;
+  rac.walkFrom = rac.x;
+  rac.walkTo = clamp(tx, G.racMinX, G.racMaxX);
+  rac.walkDur = clamp(Math.abs(rac.walkTo - rac.walkFrom) / 24, 0.7, 3.4);
+  rac.walkT = 0;
+  rac.walkPh = 0;
+  rac.pawUpT = 0.10; rac.cupT = 0; rac.stickT = 0; rac.eyeOpenT = 1;
+}
+function racPick(){
+  var r = Math.random();
+  if(vis.fire > 0.45){
+    if(r < 0.42) return racSetMode('warm');
+    if(r < 0.58) return racSetMode('cup');
+    if(r < 0.72) return racSetMode('look');
+    if(r < 0.86) return racSetMode('doze');
+    return racStartWalk();
+  }
+  if(r < 0.26) return racSetMode('look');
+  if(r < 0.50) return racSetMode('doze');
+  if(r < 0.64) return racSetMode('cup');
+  if(r < 0.78) return racSetMode('sit');
+  return racStartWalk();
+}
+function updateRaccoon(t, dt){
+  var r = rac;
+  r.modeT += dt;
+
+  if(r.mode === 'walk'){
+    r.walkT += dt;
+    var p = clamp(r.walkT / r.walkDur, 0, 1);
+    var e = p * p * (3 - 2 * p);
+    r.x = lerp(r.walkFrom, r.walkTo, e);
+    r.face = (r.walkTo >= r.walkFrom) ? 1 : -1;
+    r.walkPh += dt * 7.0;
+    r.bob = -Math.abs(Math.sin(r.walkPh)) * 4.2;
+    if(p >= 1){
+      r.mode = 'sit'; r.modeT = 0; r.hold = rnd(2.5, 5);
+      r.face = -1; r.bob = 0;
+      racSetMode('sit');
+    }
+  } else {
+    r.bob *= (1 - Math.min(1, dt * 8));
+    r.face = -1;
+    if(r.modeT > r.hold) racPick();
+  }
+
+  if(r.mode === 'look'){
+    r.headTiltT = Math.sin(t * 0.9 + r.lookPh) * 0.24 + Math.sin(t * 0.37) * 0.07;
+    r.earNext -= dt;
+    if(r.earNext <= 0){ r.earVal = 1; r.earNext = rnd(1.2, 3.6); }
+  } else if(r.mode === 'warm'){
+    r.headTiltT = 0.04 + Math.sin(t * 0.6) * 0.03;
+  } else if(r.mode === 'doze'){
+    r.headTiltT = 0.30 + Math.sin(t * 0.55) * 0.05;
+  } else if(r.mode === 'cup'){
+    r.headTiltT = 0.07 + Math.sin(t * 0.8) * 0.02;
+  } else if(r.mode === 'react'){
+    r.headTiltT = -0.10;
+    r.pawUpT = 0.75 + Math.sin(t * 9) * 0.22;
+  } else if(r.mode === 'sit'){
+    r.headTiltT = 0.02 + Math.sin(t * 0.5) * 0.02;
+  }
+
+  var k6 = 1 - Math.exp(-dt * 6), k4 = 1 - Math.exp(-dt * 4);
+  r.pawUp += (r.pawUpT - r.pawUp) * k6;
+  r.cup += (r.cupT - r.cup) * k6;
+  r.stick += (r.stickT - r.stick) * k6;
+  r.headTilt += (r.headTiltT - r.headTilt) * k4;
+  r.eyeOpen += (r.eyeOpenT - r.eyeOpen) * (1 - Math.exp(-dt * 5));
+
+  r.blinkNext -= dt;
+  if(r.blinkNext <= 0 && r.eyeOpen > 0.45){ r.blinkVal = 1; r.blinkNext = rnd(2.2, 6.8); }
+  r.blinkVal = Math.max(0, r.blinkVal - dt * 7);
+  r.earVal = Math.max(0, r.earVal - dt * 4);
+  r.breathe = Math.sin(t * (r.eyeOpen < 0.4 ? 1.05 : 1.75)) * 0.5 + 0.5;
+
+  if(r.hopV !== 0 || r.hopY < 0){
+    r.hopV -= 340 * dt;
+    r.hopY += r.hopV * dt;
+    if(r.hopY >= 0){ r.hopY = 0; r.hopV = 0; }
+  }
+
+  if(r.emote){
+    r.emote.t += dt;
+    if(r.emote.t > r.emote.life) r.emote = null;
+  }
+  if(r.mode === 'doze' && r.eyeOpen < 0.35){
+    r.zzzAcc += dt;
+    if(r.zzzAcc > 1.3){ r.zzzAcc = 0; r.zzz.push({ t: 0, life: 2.8, ph: rnd(0, TAU) }); }
+  }
+  for(var i = r.zzz.length - 1; i >= 0; i--){
+    r.zzz[i].t += dt;
+    if(r.zzz[i].t > r.zzz[i].life) r.zzz.splice(i, 1);
+  }
+}
+
+function drawRaccoonVector(t){
+  if(!G.racS) return;
+  var s = G.racS;
+  var x = rac.x;
+  var y = G.racY + rac.hopY + rac.bob * s;
+  var fw = clamp(vis.fire, 0, 1);
+  var ly = 1 - fw;
+  var fur  = mixc([92, 88, 96], [156, 150, 148], ly);
+  var furD = mixc([48, 44, 54], [92, 86, 92], ly);
+  var furL = mixc([198, 194, 192], [240, 236, 226], ly);
+  var inner = mixc([116, 92, 96], [206, 176, 168], ly);
+  var breathe = (rac.breathe - 0.5) * 1.6;
+
+  /* 땅에 지는 그림자 */
+  ctx.fillStyle = 'rgba(0,0,0,0.30)';
+  ctx.beginPath();
+  ctx.ellipse(x, G.racY + 1, 38 * s, 8 * s, 0, 0, TAU);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((rac.face < 0 ? s : -s), s);
+
+  /* 꼬리 — 둥글게 말린 줄무늬 */
+  var tb = { x: 14, y: -14 }, tcv = { x: 46, y: -6 }, tt2 = { x: 54, y: -46 };
+  for(var i = 7; i >= 1; i--){
+    var q = i / 7;
+    var pt = bez2(tb, tcv, tt2, q);
+    var rr = lerp(13, 6.5, q);
+    ctx.fillStyle = rgb(i % 2 ? furD : fur);
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y + Math.sin(t * 1.1 + q * 2) * 1.6, rr, 0, TAU);
+    ctx.fill();
+  }
+
+  /* 몸통 */
+  ctx.fillStyle = rgb(fur);
+  ctx.beginPath();
+  ctx.ellipse(-2, -38 + breathe * 0.5, 26, 31 + breathe, 0, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = rgb(furL);
+  ctx.beginPath(); ctx.ellipse(-9, -30 + breathe * 0.4, 15, 20, 0, 0, TAU);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  /* 발 — 걸을 땐 한 발씩 떼어 딛는다 */
+  var stepOn = (rac.mode === 'walk') ? 1 : 0;
+  var st = Math.sin(rac.walkPh);
+  ctx.fillStyle = rgb(furD);
+  ctx.beginPath();
+  ctx.ellipse(-15 + st * 4.5 * stepOn, -5 - Math.max(0, st) * 2.8 * stepOn, 10, 5.5, 0, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(6 - st * 4.5 * stepOn, -5 - Math.max(0, -st) * 2.8 * stepOn, 10, 5.5, 0, 0, TAU);
+  ctx.fill();
+
+  /* 팔 — 불 쬐기 자세면 앞으로 든다 */
+  var pu = clamp(rac.pawUp, 0, 1);
+  var p1 = { x: lerp(-17, -31, pu), y: lerp(-32, -57, pu) + Math.sin(t * 1.4) * pu * 1.2 };
+  var p2 = { x: lerp(-2, -18, pu), y: lerp(-34, -59, pu) + Math.sin(t * 1.4 + 0.8) * pu * 1.2 };
+  ctx.strokeStyle = rgb(fur);
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-15, -50); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-1, -51); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  ctx.fillStyle = rgb(furD);
+  ctx.beginPath(); ctx.arc(p1.x, p1.y, 5, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(p2.x, p2.y, 5, 0, TAU); ctx.fill();
+
+  /* 따뜻한 컵 */
+  if(rac.cup > 0.03){
+    ctx.globalAlpha = clamp(rac.cup, 0, 1);
+    ctx.fillStyle = '#B9704A';
+    roundRect(-29, -58, 14, 13, 3.5);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,238,218,0.9)';
+    ctx.beginPath(); ctx.ellipse(-22, -58, 7, 2.4, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  /* 불에 대는 꼬치 */
+  if(rac.stick > 0.03){
+    ctx.globalAlpha = clamp(rac.stick, 0, 1);
+    ctx.strokeStyle = '#6B4A32';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-18, -55); ctx.lineTo(-47, -33); ctx.stroke();
+    ctx.fillStyle = '#FFF3DC';
+    ctx.beginPath(); ctx.arc(-48, -32, 5.2, 0, TAU); ctx.fill();
+    if(fw > 0.15) blob([255, 236, 190], -48, -32, 13, 0.35 * fw * rac.stick);    ctx.globalAlpha = 1;
+  }
+
+  /* 머리 — 목을 축으로 갸웃 */
+  ctx.save();
+  ctx.translate(0, -58);
+  ctx.rotate(rac.headTilt);
+  ctx.translate(0, 58);
+
+  var earShift = rac.earVal * 2.2;
+  ctx.fillStyle = rgb(fur);
+  ctx.beginPath(); ctx.ellipse(-26 - earShift * 0.5, -99, 11, 10, -0.45, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(9 + earShift * 0.5, -101, 11, 10, 0.45, 0, TAU); ctx.fill();
+  ctx.fillStyle = rgb(inner);
+  ctx.beginPath(); ctx.ellipse(-26 - earShift * 0.5, -99, 6, 5.2, -0.45, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(9 + earShift * 0.5, -101, 6, 5.2, 0.45, 0, TAU); ctx.fill();
+
+  /* 볼 털 */
+  ctx.fillStyle = rgb(furL);
+  ctx.beginPath();
+  ctx.moveTo(-28, -72); ctx.lineTo(-40, -66); ctx.lineTo(-27, -62); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = rgb(fur);
+  ctx.beginPath(); ctx.ellipse(-6, -76, 27, 24, 0, 0, TAU); ctx.fill();
+
+  /* 마스크 */
+  ctx.fillStyle = rgb(furD);
+  ctx.beginPath(); ctx.ellipse(-22, -79, 11.5, 8.6, -0.16, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -80, 10.5, 8.2, 0.16, 0, TAU); ctx.fill();
+
+  /* 눈썹 점 */
+  ctx.fillStyle = rgb(furL);
+  ctx.beginPath(); ctx.ellipse(-22, -88.5, 5.6, 2.8, -0.12, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -89.5, 5.2, 2.6, 0.12, 0, TAU); ctx.fill();
+
+  /* 주둥이 · 코 */
+  ctx.fillStyle = rgb(furL);
+  ctx.beginPath(); ctx.ellipse(-23, -68, 11.5, 7.6, -0.08, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#332B33';
+  ctx.beginPath(); ctx.ellipse(-32, -69.5, 4.2, 3.3, -0.15, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(40,34,40,0.55)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.arc(-28, -64.5, 3.4, 0.15 * Math.PI, 0.72 * Math.PI); ctx.stroke();
+
+  /* 눈 */
+  var eyeK = clamp(rac.eyeOpen * (1 - rac.blinkVal), 0, 1);
+  if(eyeK > 0.16){
+    ctx.fillStyle = '#241F28';
+    ctx.beginPath(); ctx.ellipse(-21, -79, 3.7, 3.9 * eyeK, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-1, -80, 3.7, 3.9 * eyeK, 0, 0, TAU); ctx.fill();
+    if(eyeK > 0.66){
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath(); ctx.arc(-20, -80.4, 1.15 * eyeK, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -81.4, 1.15 * eyeK, 0, TAU); ctx.fill();
+    }
+  } else {
+    ctx.strokeStyle = '#241F28';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(-21, -79, 4.2, 0.22 * Math.PI, 0.78 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-1, -80, 4.2, 0.22 * Math.PI, 0.78 * Math.PI); ctx.stroke();
+  }
+
+  /* 머리에 얹힌 눈 */
+  if(P.snow > 0.2){
+    ctx.fillStyle = 'rgba(246,250,255,' + (0.85 * P.snow) + ')';
+    ctx.beginPath(); ctx.ellipse(-8, -99, 17, 4.8, 0, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
+
+  /* 불빛을 받는 쪽 테두리 (불은 늘 왼쪽) */
+  if(fw > 0.05){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(255,150,70,' + (0.42 * fw) + ')';
+    ctx.lineWidth = Math.max(1.1, s * 2.4);
+    ctx.beginPath();
+    ctx.ellipse(x - 7 * s, y - 38 * s, 26 * s, 31 * s, 0, Math.PI * 0.55, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x - 11 * s, y - 76 * s, 26 * s, 24 * s, 0, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.stroke();
+    blob([255, 146, 66], x - 16 * s, y - 54 * s, 38 * s, 0.075 * fw);
+    ctx.restore();
+  } else if(P.sun > 0.2){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    blob([255, 246, 214], x + 13 * s, y - 62 * s, 36 * s, 0.07 * P.sun);
+    ctx.restore();
+  }
+
+  /* 졸음 zzz */
+  for(var zi = 0; zi < rac.zzz.length; zi++){
+    var z = rac.zzz[zi];
+    var zp = z.t / z.life;
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - zp, 0, 1) * 0.85;
+    ctx.font = '600 ' + (10 + zp * 5).toFixed(1) + 'px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var zx = x + (7 + Math.sin(zp * 4 + z.ph) * 8) * s;
+    var zy = y - (96 + zp * 30) * s;
+    ctx.strokeStyle = 'rgba(24,30,44,0.34)';
+    ctx.lineWidth = 2;
+    ctx.strokeText('z', zx, zy);
+    ctx.fillStyle = '#E6F0FF';
+    ctx.fillText('z', zx, zy);
+    ctx.restore();
+  }
+
+  /* 말풍선 */
+  if(rac.emote){
+    var e = rac.emote;
+    var ep = e.t / e.life;
+    var bw = 25, bh = 22;
+    var bx = x + 13 * s - bw * 0.5;
+    var by = y - (112 + ep * 16) * s - bh;
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - Math.pow(ep, 3), 0, 1) * 0.96;
+    ctx.fillStyle = '#FFF8EC';
+    ctx.strokeStyle = 'rgba(120,70,34,0.26)';
+    ctx.lineWidth = 1;
+    roundRect(bx, by, bw, bh, bh * 0.45);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx + bw * 0.34, by + bh * 0.92);
+    ctx.lineTo(bx + bw * 0.46, by + bh * 1.44);
+    ctx.lineTo(bx + bw * 0.62, by + bh * 0.92);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#3A1D0A';
+    ctx.font = '600 13px "Jua", "Pretendard", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(e.ch, bx + bw * 0.5, by + bh * 0.55);
+    ctx.restore();
+  }
+}
+
+/* ---------------------------------------------------------------------
+   스프라이트 라쿤 — 앉기 / 궁금한 표정 / 걸음 / 기뻐서 폴짝
+   (그림이 아직 실리지 않았으면 위의 벡터 라쿤으로 그린다)
+   --------------------------------------------------------------------- */
+var RAC_SPR = {
+  sit:  { src: 'raccoon-monk.png',    img: null, ready: false, h: 104 },
+  look: { src: 'raccoon-curious.png', img: null, ready: false, h: 104 },
+  walk: { src: 'raccoon-walk.png',    img: null, ready: false, h: 107 },
+  jump: { src: 'raccoon-jump.png',    img: null, ready: false, h: 111 }
+};
+(function preloadRaccoon(){
+  for(var k in RAC_SPR){
+    (function(sp){
+      var im = new Image();
+      im.onload = function(){ sp.ready = true; };
+      im.src = sp.src;
+      sp.img = im;
+    })(RAC_SPR[k]);
+  }
+})();
+
+function racSpriteKey(){
+  if(rac.hopY < -1.2 || rac.hopV > 8 || rac.mode === 'react') return 'jump';
+  if(rac.mode === 'walk') return 'walk';
+  if(rac.mode === 'look') return 'look';
+  return 'sit';
+}
+
+function drawRaccoon(t){
+  if(!G.racS) return;
+  var key = racSpriteKey();
+  var sp = RAC_SPR[key];
+  if(!sp || !sp.ready || !sp.img || !sp.img.naturalWidth) return drawRaccoonVector(t);
+
+  var s = G.racS;
+  var img = sp.img;
+  var fw = clamp(vis.fire, 0, 1);
+  var breathe = rac.breathe - 0.5;
+  var x = rac.x;
+  var y = G.racY + rac.hopY + rac.bob * s;
+
+  /* 발밑 그림자 — 뛰어오르면 작아지고 옅어진다 */
+  var lift = clamp(-rac.hopY / Math.max(1, 22 * s), 0, 1);
+  ctx.fillStyle = 'rgba(0,0,0,' + (0.30 - lift * 0.17).toFixed(3) + ')';
+  ctx.beginPath();
+  ctx.ellipse(x, G.racY + 1, (35 - lift * 12) * s, (7.2 - lift * 2.6) * s, 0, 0, TAU);
+  ctx.fill();
+
+  /* 자세별 살짝 눌림·기울기 */
+  var sqY = 1 + breathe * 0.022;
+  var sqX = 1 - breathe * 0.014;
+  var lean = rac.headTilt * 0.14;
+  if(key === 'walk'){
+    var stp = Math.abs(Math.sin(rac.walkPh));
+    sqY = 1 + stp * 0.035;
+    sqX = 1 - stp * 0.022;
+    lean = Math.sin(rac.walkPh) * 0.05;
+  } else if(rac.mode === 'doze'){
+    var ph = (t * 0.52) % 1;
+    var nod = Math.pow(clamp(Math.sin(ph * Math.PI), 0, 1), 2);
+    lean = nod * 0.16;
+    if(ph > 0.86) lean *= 1 - (ph - 0.86) / 0.14;   /* 스르르 깨기 */
+    sqY = 1 - nod * 0.015;
+  } else if(key === 'jump'){
+    sqY = 1.05; sqX = 0.965; lean = 0;
+  }
+
+  var Hpx = sp.h * s * sqY;
+  var Wpx = sp.h * s * (img.naturalWidth / img.naturalHeight) * sqX;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rac.face > 0 ? -1 : 1, 1);
+  ctx.rotate(lean * (rac.face > 0 ? -1 : 1));
+  ctx.drawImage(img, -Wpx * 0.5, -Hpx, Wpx, Hpx);
+  ctx.restore();
+
+  /* 불빛을 받는 따뜻한 결 */
+  if(fw > 0.05){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.11 * fw;
+    ctx.translate(x, y);
+    ctx.scale(rac.face > 0 ? -1 : 1, 1);
+    ctx.rotate(lean * (rac.face > 0 ? -1 : 1));
+    ctx.drawImage(img, -Wpx * 0.5, -Hpx, Wpx, Hpx);
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    blob([255, 148, 68], x - Wpx * 0.28, y - Hpx * 0.44, Wpx * 0.80, 0.10 * fw);
+    blob([255, 190, 126], x - Wpx * 0.34, y - Hpx * 0.26, Wpx * 0.44, 0.12 * fw);
+    ctx.restore();
+  } else if(P.sun > 0.2){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    blob([255, 246, 214], x + Wpx * 0.16, y - Hpx * 0.62, Wpx * 0.70, 0.07 * P.sun);
+    ctx.restore();
+  }
+
+  /* 눈이 머리에 수북이 */
+  if(P.snow > 0.2){
+    ctx.save();
+    ctx.globalAlpha = clamp(0.85 * P.snow, 0, 1);
+    ctx.fillStyle = '#F4F9FF';
+    for(var si = 0; si < 5; si++){
+      var u = -0.30 + si * 0.15;
+      var cx2 = x + u * Wpx * (rac.face > 0 ? -1 : 1);
+      var cy2 = y - Hpx * 0.955 + Math.abs(u) * Wpx * 0.16;
+      ctx.beginPath();
+      ctx.ellipse(cx2, cy2, Wpx * 0.085, Wpx * 0.032, 0, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* 졸음 zzz */
+  for(var zi = 0; zi < rac.zzz.length; zi++){
+    var z = rac.zzz[zi];
+    var zp = z.t / z.life;
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - zp, 0, 1) * 0.85;
+    ctx.font = '600 ' + (10 + zp * 5).toFixed(1) + 'px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var zx = x + (Wpx * 0.24 + Math.sin(zp * 4 + z.ph) * 8 * s);
+    var zy = y - (Hpx * 0.84 + zp * 34 * s);
+    ctx.strokeStyle = 'rgba(24,30,44,0.34)';
+    ctx.lineWidth = 2;
+    ctx.strokeText('z', zx, zy);
+    ctx.fillStyle = '#E6F0FF';
+    ctx.fillText('z', zx, zy);
+    ctx.restore();
+  }
+
+  /* 말풍선 */
+  if(rac.emote){
+    var e = rac.emote;
+    var ep = e.t / e.life;
+    var bw = 26, bh = 23;
+    var bx = x + Wpx * 0.28 - bw * 0.5;
+    var by = y - Hpx - bh - 4 * s - ep * 16 * s;
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - Math.pow(ep, 3), 0, 1) * 0.96;
+    ctx.fillStyle = '#FFF8EC';
+    ctx.strokeStyle = 'rgba(120,70,34,0.26)';
+    ctx.lineWidth = 1;
+    roundRect(bx, by, bw, bh, bh * 0.45);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx + bw * 0.34, by + bh * 0.92);
+    ctx.lineTo(bx + bw * 0.46, by + bh * 1.44);
+    ctx.lineTo(bx + bw * 0.62, by + bh * 0.92);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#3A1D0A';
+    ctx.font = '600 13px "Jua", "Pretendard", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(e.ch, bx + bw * 0.5, by + bh * 0.55);
+    ctx.restore();
+  }
+}
+
+function racHit(px, py){
+  if(!G.racS) return false;
+  if(rainAmount() >= TENT_SLEEP_AT) return false;   /* 비가 오면 텐트 안에 있다 */
+  var s = G.racS;
+  var sp = RAC_SPR[racSpriteKey()];
+  var hh = (sp ? sp.h : 106) * s;
+  var ww = hh * 0.80;
+  var bx = rac.x, by = G.racY + rac.hopY;
+  if(px < bx - ww * 0.58 || px > bx + ww * 0.58) return false;
+  if(py < by - hh * 1.02 || py > by + 10 * s) return false;
+  return true;
+}
+function racCheer(){
+  rac.hopV = 150;
+  racSetMode('react');
+  rac.emote = { ch: '🔥', t: 0, life: 1.9 };
+  rac.blinkNext = 3;
+}
+function pokeRaccoon(){
+  rac.hopV = 132;
+  racSetMode('react');
+  rac.emote = { ch: pick(['♪', '♥', '🔥', '✨']), t: 0, life: 1.8 };
+  rac.blinkNext = 3;
+  raccoonVoice();
+  if(Math.random() < 0.3) toast(pick(['라쿤이 기뻐합니다', '라쿤이 손을 흔듭니다', '라쿤이 불을 더 쬐고 싶어 합니다']));
+}
+
+/* 비 올 때는 텐트를 두드려 볼 수 있다 — 라쿤이 그 안에서 자고 있다 */
+function tentHit(px, py){
+  if(!G.tentW) return false;
+  if(rainAmount() < TENT_SLEEP_AT) return false;
+  var cx = G.tentX, by = G.tentY, hh = G.tentH, ww = G.tentW;
+  if(px < cx - ww * 0.60 || px > cx + ww * 0.60) return false;
+  if(py < by - hh * 1.08 || py > by + hh * 0.12) return false;
+  return true;
+}
 
 /* =====================================================================
    Web Audio — 절차적 ASMR
    ===================================================================== */
 var AudioCtor = window.AudioContext || window.webkitAudioContext;
 var audio = { ctx: null, master: null, ch: null, noise: null, sched: null, nextCricket: 0, ready: false };
-var CH_MAX = { fire: 1.0, rain: 0.95, wind: 1.0, cricket: 0.9 };
+var CH_MAX = { fire: 0.62, rain: 0.95, wind: 1.0, cricket: 0.9 };
 
 function makeNoise(kind, dur){
   var A = audio.ctx;
-  var len = Math.floor(A.sampleRate * dur);
-  var buf = A.createBuffer(1, len, A.sampleRate);
-  var d = buf.getChannelData(0);
+  var sr = A.sampleRate;
+  var len = Math.floor(sr * dur);
+  var overlap = Math.min(Math.floor(sr * 0.25), Math.floor(len * 0.15));
+  var total = len + overlap;
+  var raw = new Float32Array(total);
   var i, w, last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
   if(kind === 'white'){
-    for(i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for(i = 0; i < total; i++) raw[i] = Math.random() * 2 - 1;
   } else if(kind === 'brown'){
-    for(i = 0; i < len; i++){
+    for(i = 0; i < total; i++){
       w = Math.random() * 2 - 1;
       last = (last + 0.02 * w) / 1.02;
-      d[i] = last * 3.2;
+      raw[i] = last * 3.2;
     }
   } else {
-    for(i = 0; i < len; i++){
+    for(i = 0; i < total; i++){
       w = Math.random() * 2 - 1;
       b0 = 0.99886 * b0 + w * 0.0555179;
       b1 = 0.99332 * b1 + w * 0.0750759;
@@ -1591,32 +2765,43 @@ function makeNoise(kind, dur){
       b3 = 0.86650 * b3 + w * 0.3104856;
       b4 = 0.55000 * b4 + w * 0.5329522;
       b5 = -0.7616 * b5 - w * 0.0168980;
-      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+      raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
       b6 = w * 0.115926;
     }
   }
-  var fade = Math.min(Math.floor(A.sampleRate * 0.22), Math.floor(len * 0.1));
-  for(i = 0; i < fade; i++){
-    var k = i / fade;
-    d[i] *= k;
-    d[len - 1 - i] *= k;
+  var buf = A.createBuffer(1, len, sr);
+  var d = buf.getChannelData(0);
+  for(i = 0; i < len; i++) d[i] = raw[i];
+  for(i = 0; i < overlap; i++){
+    var t = i / overlap;
+    var gIn = Math.sin(t * Math.PI * 0.5);
+    var gOut = Math.cos(t * Math.PI * 0.5);
+    d[i] = raw[i] * gIn + raw[len + i] * gOut;
   }
   return buf;
 }
 
 function buildFireBus(){
   var A = audio.ctx;
+  /* 아주 낮게 깔리는 숯불의 숨결 — 180Hz 아래만 남긴다 (가스불 같은 히스 없음) */
   var src = A.createBufferSource();
   src.buffer = audio.noise.brown; src.loop = true;
-  var lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 470; lp.Q.value = 0.7;
-  var g = A.createGain(); g.gain.value = 0.95;
-  src.connect(lp); lp.connect(g); g.connect(audio.ch.fire); src.start();
+  var lp1 = A.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 150; lp1.Q.value = 0.5;
+  var lp2 = A.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 102; lp2.Q.value = 0.4;
+  var g = A.createGain(); g.gain.value = 0.55;
+  src.connect(lp1); lp1.connect(lp2); lp2.connect(g); g.connect(audio.ch.fire); src.start();
 
+  /* 재가 부스럭거리는 아주 옅은 결 — 거의 들리지 않을 만큼만 */
   var s2 = A.createBufferSource();
-  s2.buffer = audio.noise.pink; s2.loop = true;
-  var bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 950; bp.Q.value = 0.8;
-  var g2 = A.createGain(); g2.gain.value = 0.10;
+  s2.buffer = audio.noise.brown; s2.loop = true;
+  var bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 300; bp.Q.value = 0.7;
+  var g2 = A.createGain(); g2.gain.value = 0.05;
   s2.connect(bp); bp.connect(g2); g2.connect(audio.ch.fire); s2.start();
+
+  /* 천천히 숨 쉬는 듯한 흔들림 */
+  var lfo = A.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.09;
+  var lfoG = A.createGain(); lfoG.gain.value = 0.13;
+  lfo.connect(lfoG); lfoG.connect(g.gain); lfo.start();
 }
 function buildRainBus(){
   var A = audio.ctx;
@@ -1663,36 +2848,63 @@ function applyVolumes(immediate){
     var k = keys[i], g = audio.ch[k];
     if(!g) continue;
     var v = volGain(k, state.vol[k]);
+    if(k === 'fire') v *= clamp(vis.fire, 0, 1);   /* 낮에 불이 꺼지면 타는 소리도 멎는다 */
     try{
       if(immediate) g.gain.value = v;
-      else g.gain.setTargetAtTime(v, now, 0.09);
+      else g.gain.setTargetAtTime(v, now, 0.12);
     } catch(e){ g.gain.value = v; }
   }
 }
 
+/* 타닥 — 2~12ms 짧은 나무 갈라지는 소리, 좌우로 조금씩 흩어진다 */
 function crackle(t, s){
   var A = audio.ctx;
   if(!A || !audio.ch.fire) return;
+  var dur = rnd(0.002, 0.012);
   var src = A.createBufferSource();
   src.buffer = audio.noise.white;
   var bp = A.createBiquadFilter();
   bp.type = 'bandpass';
-  bp.frequency.value = rnd(900, 3800);
-  bp.Q.value = rnd(2.5, 9);
+  bp.frequency.value = rnd(700, 2400);
+  bp.Q.value = rnd(1.6, 5.5);
   var g = A.createGain();
-  var dur = rnd(0.015, 0.075);
+  var peak = Math.max(0.02, 0.30 * s);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.004, 0.26 * s), t + 0.004);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(bp); bp.connect(g); g.connect(audio.ch.fire);
-  src.start(t, rnd(0, 1.4), dur + 0.06);
+  g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.0022, dur * 0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.004);
+  var out = g;
+  if(A.createStereoPanner){
+    var pan = A.createStereoPanner();
+    pan.pan.value = rnd(-0.55, 0.55);
+    g.connect(pan); out = pan;
+  }
+  src.connect(bp); bp.connect(g); out.connect(audio.ch.fire);
+  src.start(t, rnd(0, 1.6), dur + 0.03);
   src.onended = function(){
-    try{ src.disconnect(); bp.disconnect(); g.disconnect(); } catch(e){}
+    try{ src.disconnect(); bp.disconnect(); g.disconnect(); out.disconnect(); } catch(e){}
   };
+}
+/* 장작이 자리를 잡는 낮은 소리 — 가끔 한 번 */
+function woodPop(t, s){
+  var A = audio.ctx;
+  if(!A || !audio.ch.fire) return;
+  var o = A.createOscillator(); o.type = 'sine';
+  var f0 = rnd(150, 260);
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.09);
+  var lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  var g = A.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.08 * (s || 1), t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  o.connect(lp); lp.connect(g); g.connect(audio.ch.fire);
+  o.start(t); o.stop(t + 0.17);
+  o.onended = function(){ try{ o.disconnect(); lp.disconnect(); g.disconnect(); } catch(e){} };
+  crackle(t + 0.005, (s || 1) * 0.45);
 }
 function thumpNow(scale){
   var A = audio.ctx;
-  if(!A || !audio.ch.fire) return;
+  if(!A || !audio.ch.fire || vis.fire < 0.05) return;
   var s = scale === undefined ? 1 : scale;
   var t = A.currentTime + 0.01;
   var o = A.createOscillator(); o.type = 'sine';
@@ -1700,16 +2912,17 @@ function thumpNow(scale){
   o.frequency.exponentialRampToValueAtTime(56, t + 0.17);
   var g = A.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.20 * s, t + 0.014);
+  g.gain.exponentialRampToValueAtTime(0.09 * s * clamp(vis.fire, 0, 1), t + 0.014);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
   o.connect(g); g.connect(audio.ch.fire);
   o.start(t); o.stop(t + 0.26);
   o.onended = function(){ try{ o.disconnect(); g.disconnect(); } catch(e){} };
 }
 function crackleNow(scale){
-  if(!audio.ctx) return;
-  var n = Math.round(rnd(3, 6));
-  for(var i = 0; i < n; i++) crackle(audio.ctx.currentTime + 0.005 + i * rnd(0.02, 0.06), (scale || 1) * rnd(0.5, 1));
+  if(!audio.ctx || vis.fire < 0.05) return;
+  var fv = clamp(vis.fire, 0, 1);
+  var n = rint(2, 4);
+  for(var i = 0; i < n; i++) crackle(audio.ctx.currentTime + 0.005 + i * rnd(0.03, 0.08), (scale || 1) * rnd(0.45, 0.95) * fv);
 }
 function dropPing(t, s){
   var A = audio.ctx;
@@ -1751,23 +2964,37 @@ function cricketChirp(t, s){
 
 function startScheduler(){
   if(audio.sched) return;
+  audio.nextCrackle = 0;
+  audio.nextPop = 0;
   audio.sched = setInterval(function(){
     var A = audio.ctx;
     if(!A || A.state !== 'running') return;
     var now = A.currentTime;
-    var fv = state.vol.fire / 100;
-    if(fv > 0.01){
-      if(Math.random() < 0.60) crackle(now + rnd(0.02, 0.14), rnd(0.3, 1.0) * fv);
-      if(Math.random() < 0.08) thumpNow(0.55);
+    var fv = (state.vol.fire / 100) * clamp(vis.fire, 0, 1);
+    if(fv > 0.02){
+      if(!audio.nextCrackle || audio.nextCrackle < now) audio.nextCrackle = now + rnd(0.05, 0.6);
+      var guard = 0;
+      while(audio.nextCrackle < now + 0.55 && guard++ < 8){
+        var at = audio.nextCrackle;
+        if(Math.random() < 0.28){
+          var n = rint(2, 5);                  /* 타닥타닥 */
+          for(var i = 0; i < n; i++) crackle(at + i * rnd(0.030, 0.078), rnd(0.32, 0.95) * fv);
+        } else {
+          crackle(at, rnd(0.18, 0.65) * fv);
+        }
+        audio.nextCrackle = at + rnd(0.16, 1.3);
+      }
+      if(!audio.nextPop || audio.nextPop < now) audio.nextPop = now + rnd(5, 15);
+      if(audio.nextPop < now + 0.55){ woodPop(audio.nextPop, 0.7 * Math.min(1, fv * 1.6)); audio.nextPop += rnd(6, 18); }
     }
     var rv = state.vol.rain / 100;
     if(rv > 0.01 && Math.random() < 0.20) dropPing(now + rnd(0.02, 0.14), rv);
     var cv = state.vol.cricket / 100;
     if(cv > 0.01){
       if(now + 0.8 > audio.nextCricket){
-        var at = Math.max(now + 0.08, audio.nextCricket);
-        cricketChirp(at, cv);
-        audio.nextCricket = at + rnd(0.55, 2.6);
+        var at2 = Math.max(now + 0.08, audio.nextCricket);
+        cricketChirp(at2, cv);
+        audio.nextCricket = at2 + rnd(0.55, 2.6);
       }
     }
   }, 110);
@@ -1852,6 +3079,25 @@ function updateSoundUI(){
     ic.textContent = '🔊'; lb.textContent = '소리 켜짐';
   }
 }
+function raccoonVoice(){
+  if(!state.audio || !audio.ctx || !audio.master || state.muted) return;
+  var A = audio.ctx, t0 = A.currentTime + 0.02;
+  var notes = [rnd(600, 700), rnd(860, 980)];
+  for(var i = 0; i < notes.length; i++){
+    (function(f, st){
+      var o = A.createOscillator(); o.type = 'triangle';
+      o.frequency.setValueAtTime(f, st);
+      o.frequency.exponentialRampToValueAtTime(f * 0.82, st + 0.09);
+      var g = A.createGain();
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.exponentialRampToValueAtTime(0.045, st + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.13);
+      o.connect(g); g.connect(audio.master);
+      o.start(st); o.stop(st + 0.16);
+      o.onended = function(){ try{ o.disconnect(); g.disconnect(); } catch(e){} };
+    })(notes[i], t0 + i * 0.105);
+  }
+}
 function chime(){
   if(!state.audio || !audio.ctx || !audio.master) return;
   var A = audio.ctx, base = A.currentTime + 0.03;
@@ -1872,7 +3118,7 @@ function chime(){
 /* =====================================================================
    UI — 무드 · 볼륨 · 통계 · 토스트
    ===================================================================== */
-var moodBtns = {};
+var modeBtns = {};
 var toastEl = byId('toast'), toastLeft = 0;
 function toast(msg){
   toastEl.textContent = msg;
@@ -1888,9 +3134,10 @@ function toastTick(dt){
 function renderStats(){
   byId('stats').textContent = '장작 ' + state.logs + ' · 고민 ' + state.worries;
 }
-function buildMoodChips(){
+function buildSceneChips(){
   var wrap = byId('moods');
-  for(var i = 0; i < MOOD_LIST.length; i++){
+  if(!wrap) return;
+  for(var i = 0; i < MODE_LIST.length; i++){
     (function(m){
       var b = document.createElement('button');
       b.type = 'button';
@@ -1901,25 +3148,50 @@ function buildMoodChips(){
       var s1 = document.createElement('span');
       s1.textContent = m.sub;
       b.appendChild(b1); b.appendChild(s1);
-      b.setAttribute('aria-selected', String(m.id === state.mood));
-      b.addEventListener('click', function(){ setMood(m.id); });
+      b.setAttribute('aria-selected', String(m.id === state.mode));
+      b.addEventListener('click', function(){ setMode(m.id); });
       wrap.appendChild(b);
-      moodBtns[m.id] = b;
-    })(MOOD_LIST[i]);
+      modeBtns[m.id] = { btn: b, sub: s1 };
+    })(MODE_LIST[i]);
   }
+  updateClockSub();
 }
-function setMood(id){
-  if(!PALETTES[id]) return;
-  var changed = state.mood !== id;
-  state.mood = id;
-  targetMood = id;
-  for(var k in moodBtns){
-    moodBtns[k].setAttribute('aria-selected', String(k === id));
+function updateClockSub(){
+  if(modeBtns.live) modeBtns.live.sub.textContent = clockText();
+}
+function setMode(id){
+  if(!MODE_MAP[id]) return;
+  var changed = state.mode !== id;
+  state.mode = id;
+  for(var k in modeBtns){
+    if(modeBtns[k] && modeBtns[k].btn) modeBtns[k].btn.setAttribute('aria-selected', String(k === id));
   }
-  if(id === 'rain' && state.vol.rain < 40) setVol('rain', 55);
-  lsSet(KEYS.mood, id);
+  lsSet(KEYS.mode, id);
+  applyScene();
+  updateWxChip();
+  updateIntro();
+  if(changed && id === 'rain' && state.vol.rain < 40) setVol('rain', 45);
   if(changed && id === 'rain' && !state.audio) startAudio();
-  if(changed && id === 'rain') toast('빗소리를 섞어 보세요');
+  if(!changed) return;
+  if(id === 'live') toast('실시간으로 돌아갔습니다');
+  else if(id === 'day') toast('낮의 숲 — 화덕은 연기만 피워요');
+  else if(id === 'night') toast('밤의 숲 — 모닥불에 불이 붙었습니다');
+  else if(id === 'rain') toast('비 오는 숲 · 모닥불은 꺼지고 라쿤은 텐트로 들어갔어요');
+  else if(id === 'snow') toast('눈 내리는 숲 · 가만히 보고 있으면 좋아요');
+}
+function updateIntro(){
+  var sub = byId('introSub'), btn = byId('introStart');
+  if(!sub || !btn) return;
+  if(rainAmount() > TENT_SLEEP_AT){
+    sub.innerHTML = '지금은 비, 화덕은 젖어 있고 라쿤은 텐트에서 쿨쿨 자고 있어요.<br>빗소리와 밤바람만 함께 앉아 있습니다.';
+    btn.textContent = '🎧 빗소리 듣기';
+  } else if(vis.fire > 0.45){
+    sub.innerHTML = '이어폰을 끼고 불을 피워 보세요.<br>장작 타는 소리와 밤바람, 풀벌레가 함께 앉아 있습니다.';
+    btn.textContent = '🎧 불 피우기';
+  } else {
+    sub.innerHTML = '지금은 낮, 화덕은 조용히 연기만 피웁니다.<br>해가 지면 장작에 다시 불이 붙습니다.';
+    btn.textContent = '🎧 숲 소리 듣기';
+  }
 }
 var volSaveTimers = {};
 function setVol(key, v){
@@ -2027,14 +3299,23 @@ function addLog(fromTap){
   state.logs += 1;
   lsSet(KEYS.logs, state.logs);
   renderStats();
-  fire.boost = Math.min(2.4, fire.boost + (fromTap ? 0.85 : 0.75));
-  spawnEmbers(40 + Math.floor(Math.random() * 24), { power: 1.15, up: 1.25 });
+  var lit = vis.fire > 0.15;
+  if(lit){
+    fire.boost = Math.min(2.4, fire.boost + (fromTap ? 0.85 : 0.75));
+    spawnEmbers(40 + Math.floor(Math.random() * 24), { power: 1.15, up: 1.25 });
+  }
   throwLogFromPile();
-  if(state.audio){
+  if(state.audio && lit){
     thumpNow(1);
     crackleNow(1.15);
   }
-  if(Math.random() < 0.45){
+  if(!lit){
+    if(rainAmount() > TENT_SLEEP_AT){
+      if(Math.random() < 0.7) toast(pick(['비가 와서 불을 피울 수 없어요 · 장작만 쌓아 둡니다', '젖은 장작은 잘 타지 않아요 · 비가 그치면 피워요']));
+    } else if(Math.random() < 0.6){
+      toast(pick(['낮에는 불이 꺼져 있어요 · 해가 지면 다시 붙습니다', '장작만 쌓아 둡니다 · 저녁에 피워요']));
+    }
+  } else if(Math.random() < 0.45){
     toast(pick(['장작 하나가 불 속으로 들어갔습니다', '불이 조금 더 커졌습니다', '타닥, 소리가 좋습니다']));
   }
 }
@@ -2094,7 +3375,7 @@ function setZen(on){
 /* =====================================================================
    메인 루프
    ===================================================================== */
-var lastNow = 0, clock = 0;
+var lastNow = 0, clock = 0, sceneAcc = 0, lastFireApplied = -1;
 function frame(now){
   var dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
   lastNow = now;
@@ -2102,20 +3383,45 @@ function frame(now){
   var t = clock;
 
   fire.jit = fire.jit * 0.86 + (Math.random() - 0.5) * 0.62;
-  mixPal(P, PALETTES[targetMood], 1 - Math.exp(-dt * 2.6));
+
+  /* 실시간 목표값으로 천천히 이동 */
+  var ke = 1 - Math.exp(-dt * 1.7);
+  vis.day += (vis.t.day - vis.day) * ke;
+  vis.fire += (vis.t.fire - vis.fire) * ke;
+  vis.rain += (vis.t.rain - vis.rain) * ke;
+  vis.snow += (vis.t.snow - vis.snow) * ke;
+
+  sceneAcc += dt;
+  if(sceneAcc > 1.2){
+    sceneAcc = 0;
+    applyScene();
+    if(Date.now() - wx.at > 600000) fetchWeather();
+    var ie = byId('intro');
+    if(ie && !ie.hidden) updateIntro();
+  }
+  if(Math.abs(vis.fire - lastFireApplied) > 0.04){
+    lastFireApplied = vis.fire;
+    applyVolumes();
+  }
+  mixPal(P, targetPal, 1 - Math.exp(-dt * 2.2));
 
   updateRain(dt);
+  updateSnow(t, dt);
+  updateSmoke(t, dt);
+  updateRaccoon(t, dt);
   tickTimer();
   stepWorryFly(dt);
   stepLogs(dt);
   toastTick(dt);
 
+  var fr = clamp(vis.fire, 0, 1);
   var L = clamp(fireLevel(t), 0.4, 2.0);
-  updateFire(t, dt, L);
+  updateFire(t, dt, L, fr);
 
   ctx.fillStyle = '#04060a';
   ctx.fillRect(0, 0, W, H);
   drawSky();
+  drawSun(t);
   drawStars(t);
   drawMeteor(t, dt);
   drawMoon();
@@ -2127,13 +3433,17 @@ function frame(now){
   drawMist(t, 1);
   drawGround();
   drawTreeRow(G.sideTrees, t, 'side');
-  drawFireLight(t, L);
-  drawTent(t, L);
-  drawFirePit(t, L);
-  drawFire(t, dt, L);
+  drawFireLight(t, L * (0.05 * (1 - rainAmount()) + 0.95 * fr));
+  drawTent(t, L, fr);
+  drawTentSleep(t, rainAmount());
+  drawFirePit(t, L, fr);
+  drawFire(t, dt, L, fr);
+  drawSmoke(t);
+  if(rainAmount() < TENT_SLEEP_AT) drawRaccoon(t);
   drawFlyingLogs();
   drawFireflies(t);
   drawTreeRow(G.nearTrees, t, 'near');
+  drawSnow(t);
   drawRain(t);
 
   requestAnimationFrame(frame);
@@ -2175,8 +3485,12 @@ function makeGrain(){
 }
 
 function loadState(){
-  var m = lsGet(KEYS.mood);
-  if(m && PALETTES[m]) state.mood = m;
+  var m = lsGet(KEYS.mode);
+  if(!m){
+    var old = lsGet('cf_mood');
+    if(old === 'rain') m = 'rain';
+  }
+  if(m && MODE_MAP[m]) state.mode = m;
   var map = { fire: KEYS.fire, rain: KEYS.rain, wind: KEYS.wind, cricket: KEYS.cricket };
   for(var k in map){
     var v = lsNum(map[k]);
@@ -2210,6 +3524,19 @@ function wire(){
   byId('btnZen').addEventListener('click', function(){ setZen(true); });
   byId('zenExit').addEventListener('click', function(){ setZen(false); });
   byId('soundChip').addEventListener('click', toggleSound);
+  var wxBtn = byId('wxChip');
+  if(wxBtn) wxBtn.addEventListener('click', function(){
+    fetchWeather();
+    var info = wxInfo();
+    if(wx.ok && info.known){
+      toast('실시간 ' + info.icon + ' ' + info.label +
+        (wx.temp === null ? '' : ' ' + Math.round(wx.temp) + '°') + ' · ' + clockText() + ' 갱신');
+    } else if(wx.busy){
+      toast('바깥 날씨를 확인하는 중');
+    } else {
+      toast('날씨는 못 받았어요 · 시간에 맞춰 둡니다');
+    }
+  });
   byId('btnTimer').addEventListener('click', function(){
     var p = byId('timerPanel');
     p.hidden = !p.hidden;
@@ -2236,11 +3563,15 @@ function wire(){
     if(AudioCtor) startAudio();
     else onNoAudio();
     hideIntro();
-    fire.boost = Math.min(2.0, fire.boost + 1.4);
-    spawnEmbers(40, { power: 1.2, up: 1.2 });
-    setTimeout(function(){
-      toast('불을 톡 누르면 장작이 들어갑니다');
-    }, 700);
+    if(vis.fire > 0.15){
+      fire.boost = Math.min(2.0, fire.boost + 1.4);
+      spawnEmbers(40, { power: 1.2, up: 1.2 });
+      setTimeout(function(){ toast('불을 톡 누르면 장작이 들어갑니다'); }, 700);
+    } else if(rainAmount() > TENT_SLEEP_AT){
+      setTimeout(function(){ toast('비가 와서 모닥불은 꺼 두었어요 · 라쿤은 텐트에서 자고 있습니다'); }, 700);
+    } else {
+      setTimeout(function(){ toast('낮에는 연기만 피워 둡니다 · 해가 지면 불이 붙어요'); }, 700);
+    }
   });
   byId('introQuiet').addEventListener('click', hideIntro);
 
@@ -2248,6 +3579,9 @@ function wire(){
     if(ev.pointerType === 'mouse' && ev.button !== 0) return;
     var rect = canvas.getBoundingClientRect();
     var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+    var rs = G.racS || 0;
+    if(tentHit(x, y)){ toast('라쿤은 비를 피해 텐트 안에서 쿨쿨 자고 있어요 ⛺💤'); return; }
+    if(rs && racHit(x, y)){ pokeRaccoon(); return; }
     var dx = (x - G.fireX) / (G.pitRx * 1.85);
     var dy = (y - (G.fireY - G.fireH * 0.28)) / (G.pitRx * 1.65);
     if(dx * dx + dy * dy <= 1) addLog(true);
@@ -2266,6 +3600,12 @@ function wire(){
     window.visualViewport.addEventListener('resize', onResize);
   }
   document.addEventListener('visibilitychange', function(){
+    if(!document.hidden){
+      applyScene();
+      updateWxChip();
+      updateClockSub();
+      if(!wx.ok || Date.now() - wx.at > 300000) fetchWeather();
+    }
     if(!audio.ctx) return;
     try{
       if(document.hidden) audio.ctx.suspend();
@@ -2276,22 +3616,34 @@ function wire(){
 
 function init(){
   loadState();
-  targetMood = state.mood;
-  P = clonePal(PALETTES[state.mood]);
 
   resize();
   makeGrain();
-  buildMoodChips();
+  buildSceneChips();
   initSliders();
   wire();
   renderStats();
   updateSoundUI();
   updateWorryCount();
 
-  var returning = lsGet(KEYS.mood) !== null || lsGet(KEYS.logs) !== null;
+  applyScene();
+  vis.day = vis.t.day;
+  vis.fire = vis.t.fire;
+  vis.rain = vis.t.rain;
+  vis.snow = vis.t.snow;
+  rainState.amount = vis.rain;
+  snowState.amount = vis.snow;
+  P = clonePal(targetPal);
+  updateWxChip();
+  updateIntro();
+  fetchWeather();
+
+  var returning = lsGet(KEYS.mode) !== null || lsGet('cf_mood') !== null || lsGet(KEYS.logs) !== null;
   if(returning) byId('intro').hidden = true;
 
   if(!AudioCtor) onNoAudio();
+
+  setInterval(function(){ updateClockSub(); updateWxChip(); }, 20000);
 
   requestAnimationFrame(frame);
 }
