@@ -457,6 +457,11 @@ loader.load('./raccoon.glb', function (gltf) {
 
   ready = true;
   window.__raccoonReady = true;
+  window.__dbg = {
+    scene: scene, model: model, head: headBone, hips: hipsBone,
+    tailKids: (hipsBone && hipsBone.children.length) || 0,
+    headKids: (headBone && headBone.children.length) || 0
+  };
   const loading = document.getElementById('loading');
   loading.classList.add('gone');
   setTimeout(function () { loading.style.display = 'none'; }, 400);
@@ -509,7 +514,8 @@ stick.addEventListener('pointerup', stickEnd);
 stick.addEventListener('pointercancel', stickEnd);
 
 // ---------- camera orbit / zoom ----------
-const cam = { yaw: Math.PI, pitch: 0.22, dist: 8.2, tYaw: Math.PI, tPitch: 0.22, tDist: 8.2 };
+const CAM_YAW0 = 0.62;
+const cam = { yaw: CAM_YAW0, pitch: 0.2, dist: 8.0, tYaw: CAM_YAW0, tPitch: 0.2, tDist: 8.0 };
 let dragId = null;
 let lastX = 0, lastY = 0;
 let pinch = null;
@@ -527,7 +533,7 @@ canvas.addEventListener('pointerdown', function (ev) {
   const now = performance.now();
   const dx = ev.clientX - lastTapX, dy = ev.clientY - lastTapY;
   if (now - lastTap < 320 && dx * dx + dy * dy < 900) {
-    cam.tDist = 8.2; cam.tPitch = 0.22; cam.tYaw = Math.PI;
+    cam.tDist = 8.0; cam.tPitch = 0.2; cam.tYaw = CAM_YAW0;
     lastTap = 0;
   } else {
     lastTap = now; lastTapX = ev.clientX; lastTapY = ev.clientY;
