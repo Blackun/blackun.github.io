@@ -414,19 +414,14 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
         <span class="v" id="volFireV">70</span>
       </div>
       <div class="mix">
-        <span class="ic">🌧️</span>
-        <input type="range" id="volRain" min="0" max="100" step="1" value="0" aria-label="빗소리 크기">
-        <span class="v" id="volRainV">0</span>
-      </div>
-      <div class="mix">
         <span class="ic">🌲</span>
         <input type="range" id="volWind" min="0" max="100" step="1" value="32" aria-label="밤바람 소리 크기">
         <span class="v" id="volWindV">32</span>
       </div>
       <div class="mix">
         <span class="ic">🦗</span>
-        <input type="range" id="volCricket" min="0" max="100" step="1" value="28" aria-label="풀벌레 소리 크기">
-        <span class="v" id="volCricketV">28</span>
+        <input type="range" id="volCricket" min="0" max="100" step="1" value="40" aria-label="풀벌레 소리 크기">
+        <span class="v" id="volCricketV">40</span>
       </div>
     </div>
   </div>
@@ -479,7 +474,7 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
 
 /* =====================================================================
    숲속 캠핑 모닥불 — 천천히 웅크리는 2.5D 캠핑 신 + 모닥불 ASMR
-   그림은 Canvas + CSS 로, 소리는 방글이가 만든 30초 루프 3종(assets/sounds/*.mp3)
+   그림은 Canvas + CSS 로, 소리는 방글이가 만든 30초 루프 2종(assets/sounds/*.mp3)
    위에 Web Audio 로 만든 작은 디테일을 얹는다.
    ===================================================================== */
 
@@ -495,7 +490,7 @@ function byId(id){ return document.getElementById(id); }
 
 /* ------------------------------ 저장 ------------------------------ */
 var KEYS = {
-  mode:'cf_mode', fire:'cf_vol_fire', rain:'cf_vol_rain', wind:'cf_vol_wind',
+  mode:'cf_mode', fire:'cf_vol_fire', wind:'cf_vol_wind',
   cricket:'cf_vol_cricket', logs:'cf_logs_burned', worries:'cf_worries_burned'
 };
 function lsGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
@@ -505,7 +500,7 @@ function lsNum(k){ var v = lsGet(k); if(v === null) return null; var n = parseIn
 /* ------------------------------ 상태 ------------------------------ */
 var state = {
   mode: 'live',              /* live | day | night | rain | snow */
-  vol: { fire: 70, rain: 0, wind: 32, cricket: 26 },
+  vol: { fire: 70, wind: 32, cricket: 40 },
   logs: 0,
   worries: 0,
   muted: false,
@@ -801,7 +796,7 @@ var rainArrived = false;
 function onRainArrived(){
   if(rainArrived) return;
   rainArrived = true;
-  if(state.vol.rain < 45) setVol('rain', 45);
+  /* 비는 화면 연출만 — 소리는 풀벌레와 밤바람이 그대로 이어진다 */
   toast('밖에 비가 옵니다 · 모닥불은 꺼지고 라쿤은 텐트로 들어갔어요');
   updateWxChip();
 }
@@ -1938,7 +1933,7 @@ function drawFireflies(t){
 var rainState = { amount: 0 };
 var snowState = { amount: 0 };
 function updateRain(dt){
-  var target = Math.max(state.vol.rain / 100, vis.rain);
+  var target = clamp(vis.rain, 0, 1);
   rainState.amount += (target - rainState.amount) * Math.min(1, dt * 2.4);
   var amt = rainState.amount;
   if(amt < 0.02){ G.ripples.length = 0; return; }
@@ -2136,7 +2131,7 @@ function burnBurst(){
     thumpNow(0.8);
   }
   if(rainAmount() > TENT_SLEEP_AT){
-    toast(pick(['고민은 빗물에 쓸려 사라졌습니다', '비가 재를 씻어 갔습니다', '빗소리에 묻혀 흘러갔습니다']));
+    toast(pick(['고민은 빗물에 쓸려 사라졌습니다', '비가 재를 씻어 갔습니다', '밤바람에 묻혀 흘러갔습니다']));
   } else {
     toast(pick(['고민이 재가 되었습니다', '불이 다 태워 버렸습니다', '연기되어 숲으로 사라졌습니다']));
     racCheer();
@@ -2742,22 +2737,20 @@ var audio = {
   ctx: null, master: null, limiter: null, ch: null, noise: null, sched: null,
   nextCricket: 0, ready: false, loops: {}, fallback: false, kickBound: false
 };
-/* 방글이가 만든 30초 루프 3종 — 장작불 · 숲바람 · 물(비) */
+/* 방글이가 만든 30초 루프 2종 — 장작불 · 숲바람 (물소리는 쓰지 않는다) */
 var SOUND_DIR = '/assets/sounds/';   /* 사이트 루트 기준 — /campfire/ 아래에서도 찾도록 */
 var SOUND_SRC = {
   fire: SOUND_DIR + 'campfire-fire.mp3',
-  wind: SOUND_DIR + 'campfire-wind.mp3',
-  rain: SOUND_DIR + 'campfire-water.mp3'
+  wind: SOUND_DIR + 'campfire-wind.mp3'
 };
 /* 채널 게인 곡선: 믹서 슬라이더 0~100 → 실제 배율 */
 var CH_GAIN = {
   fire:    { lo: 0.00, hi: 0.85, curve: 1.2 },   /* 기본 70 → 0.55 */
-  rain:    { lo: 0.00, hi: 0.95, curve: 1.0 },   /* 비 올 때 45 → 0.43 */
   wind:    { lo: 0.00, hi: 0.75, curve: 0.85 },  /* 기본 32 → 0.29, 늘 은은하게 */
-  cricket: { lo: 0.00, hi: 0.90, curve: 1.7 }    /* 기본 26 → 0.10 */
+  cricket: { lo: 0.00, hi: 0.95, curve: 1.05 }   /* 기본 40 → 0.37, 또렷하게 */
 };
 /* 루프 위에 얹는 절차적 디테일은 조금만 — 소리를 덮지 않게 */
-var LIVE = { crackle: 0.6, pop: 0.6, drop: 0.55 };
+var LIVE = { crackle: 0.6, pop: 0.6 };
 
 function makeNoise(kind, dur){
   var A = audio.ctx;
@@ -2801,7 +2794,7 @@ function makeNoise(kind, dur){
 }
 
 /* ---------------------------------------------------------------------
-   루프 3종 — MP3 를 디코드해 AudioBufferSourceNode(loop=true) 로 잇는다.
+   루프 2종 — MP3 를 디코드해 AudioBufferSourceNode(loop=true) 로 잇는다.
    decodeAudioData 나 fetch 가 막히는 곳에서는 <audio loop> 로 대신한다.
    --------------------------------------------------------------------- */
 function loadLoop(key, url){
@@ -2879,7 +2872,7 @@ function loadLoop(key, url){
   } catch(e){ asElement(); }
 }
 function buildLoopBuses(){
-  var keys = ['fire', 'wind', 'rain'];
+  var keys = ['fire', 'wind'];
   for(var i = 0; i < keys.length; i++) loadLoop(keys[i], SOUND_SRC[keys[i]]);
 }
 /* 폴백 <audio> 가 재생을 막혔을 때 — 다음 손가락질에 다시 튼다 */
@@ -2911,20 +2904,19 @@ function volGain(key, v){
 function channelLevel(key){
   var v = volGain(key, state.vol[key]);
   if(key === 'fire') v *= clamp(vis.fire, 0, 1);            /* 낮이거나 비가 오면 불은 꺼져 있다 */
-  if(key === 'rain') v *= clamp(rainState.amount, 0, 1);    /* 물소리는 비가 올 때만 */
   return v;
 }
 function applyVolumes(immediate){
   if(!audio.ctx || !audio.ch) return;
   var now = audio.ctx.currentTime;
-  var keys = ['fire', 'rain', 'wind', 'cricket'];
+  var keys = ['fire', 'wind', 'cricket'];
   for(var i = 0; i < keys.length; i++){
     var k = keys[i], g = audio.ch[k];
     if(!g) continue;
     var v = channelLevel(k);
     try{
       if(immediate) g.gain.value = v;
-      else g.gain.setTargetAtTime(v, now, (k === 'fire' || k === 'rain') ? 0.35 : 0.12);
+      else g.gain.setTargetAtTime(v, now, k === 'fire' ? 0.35 : 0.12);
     } catch(e){ g.gain.value = v; }
   }
   /* 게인 그래프에 붙이지 못한 <audio> 폴백은 요소 볼륨으로 조절한다 */
@@ -3004,19 +2996,6 @@ function crackleNow(scale){
   var n = rint(2, 4);
   for(var i = 0; i < n; i++) crackle(audio.ctx.currentTime + 0.005 + i * rnd(0.03, 0.08), (scale || 1) * rnd(0.45, 0.95) * fv);
 }
-function dropPing(t, s){
-  var A = audio.ctx;
-  if(!A || !audio.ch.rain) return;
-  var o = A.createOscillator(); o.type = 'sine';
-  o.frequency.value = rnd(2400, 5200);
-  var g = A.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.028 * s, t + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-  o.connect(g); g.connect(audio.ch.rain);
-  o.start(t); o.stop(t + 0.08);
-  o.onended = function(){ try{ o.disconnect(); g.disconnect(); } catch(e){} };
-}
 function cricketChirp(t, s){
   var A = audio.ctx;
   if(!A || !audio.ch.cricket) return;
@@ -3034,7 +3013,7 @@ function cricketChirp(t, s){
   var tt = t, pulses = rint(2, 5);
   for(var i = 0; i < pulses; i++){
     g.gain.setValueAtTime(0.0001, tt);
-    g.gain.linearRampToValueAtTime(0.10 * s, tt + 0.007);
+    g.gain.linearRampToValueAtTime(0.16 * s, tt + 0.007);
     g.gain.linearRampToValueAtTime(0.0001, tt + 0.027);
     tt += rnd(0.038, 0.055);
   }
@@ -3067,8 +3046,6 @@ function startScheduler(){
       if(!audio.nextPop || audio.nextPop < now) audio.nextPop = now + rnd(5, 15);
       if(audio.nextPop < now + 0.55){ woodPop(audio.nextPop, 0.7 * Math.min(1, fv * 1.6) * LIVE.pop); audio.nextPop += rnd(6, 18); }
     }
-    var rv = state.vol.rain / 100;
-    if(rv > 0.01 && rainState.amount > 0.05 && Math.random() < 0.20) dropPing(now + rnd(0.02, 0.14), rv * LIVE.drop);
     var cv = state.vol.cricket / 100;
     if(cv > 0.01){
       if(now + 0.8 > audio.nextCricket){
@@ -3087,7 +3064,7 @@ function startAudio(){
       audio.ctx = new AudioCtor();
       audio.master = audio.ctx.createGain();
       audio.master.gain.value = state.muted ? 0 : 0.9;
-      /* 세 가지 소리가 겹쳐도 찢어지지 않게 마지막에 살짝 눌러 준다 */
+      /* 소리가 겹쳐도 찢어지지 않게 마지막에 살짝 눌러 준다 */
       try{
         audio.limiter = audio.ctx.createDynamicsCompressor();
         audio.limiter.threshold.value = -6;
@@ -3102,14 +3079,14 @@ function startAudio(){
         audio.master.connect(audio.ctx.destination);
       }
       audio.ch = {};
-      var keys = ['fire', 'rain', 'wind', 'cricket'];
+      var keys = ['fire', 'wind', 'cricket'];
       for(var i = 0; i < keys.length; i++){
         var g = audio.ctx.createGain();
         g.gain.value = 0;
         g.connect(audio.master);
         audio.ch[keys[i]] = g;
       }
-      /* 타닥·물방울 같은 짧은 소리의 씨앗 — 루프 소리는 MP3 가 맡는다 */
+      /* 타닥 같은 짧은 소리의 씨앗 — 루프 소리는 MP3 가 맡는다 */
       audio.noise = { white: makeNoise('white', 2.5) };
       applyVolumes(true);
       buildLoopBuses();
@@ -3266,7 +3243,6 @@ function setMode(id){
   applyScene();
   updateWxChip();
   updateIntro();
-  if(changed && id === 'rain' && state.vol.rain < 40) setVol('rain', 45);
   if(changed && id === 'rain' && !state.audio) startAudio();
   if(!changed) return;
   if(id === 'live') toast('실시간으로 돌아갔습니다');
@@ -3279,8 +3255,8 @@ function updateIntro(){
   var sub = byId('introSub'), btn = byId('introStart');
   if(!sub || !btn) return;
   if(rainAmount() > TENT_SLEEP_AT){
-    sub.innerHTML = '지금은 비, 화덕은 젖어 있고 라쿤은 텐트에서 쿨쿨 자고 있어요.<br>빗소리와 밤바람만 함께 앉아 있습니다.';
-    btn.textContent = '🎧 빗소리 듣기';
+    sub.innerHTML = '지금은 비, 화덕은 젖어 있고 라쿤은 텐트에서 쿨쿨 자고 있어요.<br>밤바람과 풀벌레 소리가 함께 앉아 있습니다.';
+    btn.textContent = '🎧 숲 소리 듣기';
   } else if(vis.fire > 0.45){
     sub.innerHTML = '이어폰을 끼고 불을 피워 보세요.<br>장작 타는 소리와 밤바람, 풀벌레가 함께 앉아 있습니다.';
     btn.textContent = '🎧 불 피우기';
@@ -3314,7 +3290,6 @@ function initSliders(){
   if(!AudioCtor){ onNoAudio(); return; }
   var defs = [
     ['fire', 'volFire', 'volFireV', '🔥'],
-    ['rain', 'volRain', 'volRainV', '🌧️'],
     ['wind', 'volWind', 'volWindV', '🌲'],
     ['cricket', 'volCricket', 'volCricketV', '🦗']
   ];
@@ -3588,7 +3563,7 @@ function loadState(){
     if(old === 'rain') m = 'rain';
   }
   if(m && MODE_MAP[m]) state.mode = m;
-  var map = { fire: KEYS.fire, rain: KEYS.rain, wind: KEYS.wind, cricket: KEYS.cricket };
+  var map = { fire: KEYS.fire, wind: KEYS.wind, cricket: KEYS.cricket };
   for(var k in map){
     var v = lsNum(map[k]);
     if(v !== null) state.vol[k] = clamp(v, 0, 100);
