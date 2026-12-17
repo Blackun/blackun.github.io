@@ -478,8 +478,9 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
 'use strict';
 
 /* =====================================================================
-   숲속 캠핑 모닥불 — 절차적 2.5D 캠핑 신 + Web Audio ASMR 모닥불
-   외부 리소스 없이 Canvas + CSS + Web Audio 만으로 그린다.
+   숲속 캠핑 모닥불 — 천천히 웅크리는 2.5D 캠핑 신 + 모닥불 ASMR
+   그림은 Canvas + CSS 로, 소리는 방글이가 만든 30초 루프 3종(assets/sounds/*.mp3)
+   위에 Web Audio 로 만든 작은 디테일을 얹는다.
    ===================================================================== */
 
 var TAU = Math.PI * 2;
@@ -2734,11 +2735,29 @@ function tentHit(px, py){
 }
 
 /* =====================================================================
-   Web Audio — 절차적 ASMR
+   Web Audio — 방글이의 모닥불 소리 3종 + 절차적 디테일
    ===================================================================== */
 var AudioCtor = window.AudioContext || window.webkitAudioContext;
-var audio = { ctx: null, master: null, ch: null, noise: null, sched: null, nextCricket: 0, ready: false };
-var CH_MAX = { fire: 0.62, rain: 0.95, wind: 1.0, cricket: 0.9 };
+var audio = {
+  ctx: null, master: null, limiter: null, ch: null, noise: null, sched: null,
+  nextCricket: 0, ready: false, loops: {}, fallback: false, kickBound: false
+};
+/* 방글이가 만든 30초 루프 3종 — 장작불 · 숲바람 · 물(비) */
+var SOUND_DIR = 'assets/sounds/';
+var SOUND_SRC = {
+  fire: SOUND_DIR + 'campfire-fire.mp3',
+  wind: SOUND_DIR + 'campfire-wind.mp3',
+  rain: SOUND_DIR + 'campfire-water.mp3'
+};
+/* 채널 게인 곡선: 믹서 슬라이더 0~100 → 실제 배율 */
+var CH_GAIN = {
+  fire:    { lo: 0.00, hi: 0.85, curve: 1.2 },   /* 기본 70 → 0.55 */
+  rain:    { lo: 0.00, hi: 0.95, curve: 1.0 },   /* 비 올 때 45 → 0.43 */
+  wind:    { lo: 0.00, hi: 0.75, curve: 0.85 },  /* 기본 32 → 0.29, 늘 은은하게 */
+  cricket: { lo: 0.00, hi: 0.90, curve: 1.7 }    /* 기본 26 → 0.10 */
+};
+/* 루프 위에 얹는 절차적 디테일은 조금만 — 소리를 덮지 않게 */
+var LIVE = { crackle: 0.6, pop: 0.6, drop: 0.55 };
 
 function makeNoise(kind, dur){
   var A = audio.ctx;
@@ -2781,64 +2800,119 @@ function makeNoise(kind, dur){
   return buf;
 }
 
-function buildFireBus(){
+/* ---------------------------------------------------------------------
+   루프 3종 — MP3 를 디코드해 AudioBufferSourceNode(loop=true) 로 잇는다.
+   decodeAudioData 나 fetch 가 막히는 곳에서는 <audio loop> 로 대신한다.
+   --------------------------------------------------------------------- */
+function loadLoop(key, url){
   var A = audio.ctx;
-  /* 아주 낮게 깔리는 숯불의 숨결 — 180Hz 아래만 남긴다 (가스불 같은 히스 없음) */
-  var src = A.createBufferSource();
-  src.buffer = audio.noise.brown; src.loop = true;
-  var lp1 = A.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 150; lp1.Q.value = 0.5;
-  var lp2 = A.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 102; lp2.Q.value = 0.4;
-  var g = A.createGain(); g.gain.value = 0.55;
-  src.connect(lp1); lp1.connect(lp2); lp2.connect(g); g.connect(audio.ch.fire); src.start();
+  var out = A.createGain();          /* 채널 게인과 별개인 루프 자체 레벨 */
+  out.gain.value = 1;
+  out.connect(audio.ch[key]);
+  var loop = { key: key, out: out, src: null, el: null, mode: null };
+  audio.loops[key] = loop;
+  var finished = false;
 
-  /* 재가 부스럭거리는 아주 옅은 결 — 거의 들리지 않을 만큼만 */
-  var s2 = A.createBufferSource();
-  s2.buffer = audio.noise.brown; s2.loop = true;
-  var bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 300; bp.Q.value = 0.7;
-  var g2 = A.createGain(); g2.gain.value = 0.05;
-  s2.connect(bp); bp.connect(g2); g2.connect(audio.ch.fire); s2.start();
-
-  /* 천천히 숨 쉬는 듯한 흔들림 */
-  var lfo = A.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.09;
-  var lfoG = A.createGain(); lfoG.gain.value = 0.13;
-  lfo.connect(lfoG); lfoG.connect(g.gain); lfo.start();
+  function finish(how){
+    if(finished) return;
+    finished = true;
+    loop.mode = how;
+    applyVolumes(true);
+  }
+  function asElement(){
+    if(finished) return;
+    var el = null, node = null;
+    try{
+      el = document.createElement('audio');
+      el.loop = true;
+      el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      el.setAttribute('aria-hidden', 'true');
+      el.src = url;
+      loop.el = el;
+      audio.fallback = true;
+      try{ node = A.createMediaElementSource(el); } catch(e){ node = null; }
+      if(node){
+        node.connect(out);
+        finish('media');
+      } else {
+        el.volume = 0;
+        finish('plain');
+      }
+      try{
+        var p = el.play();
+        if(p && p.catch) p.catch(function(){});
+      } catch(e){}
+    } catch(e){
+      audio.fallback = true;
+      finish('none');
+    }
+  }
+  function asBuffer(ab){
+    if(finished) return;
+    try{
+      var src = A.createBufferSource();
+      src.buffer = ab;
+      src.loop = true;
+      src.connect(out);
+      src.start(0);
+      loop.src = src;
+      finish('buffer');
+    } catch(e){ asElement(); }
+  }
+  if(!window.fetch || !A.decodeAudioData){ asElement(); return; }
+  try{
+    window.fetch(url, { cache: 'force-cache' })
+      .then(function(r){
+        if(!r || !r.ok) throw new Error('http ' + (r ? r.status : 'none'));
+        return r.arrayBuffer();
+      })
+      .then(function(raw){
+        if(finished) return;
+        var p = null;
+        try{
+          p = A.decodeAudioData(raw, asBuffer, asElement);
+        } catch(e){ asElement(); return; }
+        if(p && p.then) p.then(asBuffer, asElement);
+      })
+      .catch(function(){ asElement(); });
+  } catch(e){ asElement(); }
 }
-function buildRainBus(){
-  var A = audio.ctx;
-  var src = A.createBufferSource();
-  src.buffer = audio.noise.white; src.loop = true;
-  var hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 750;
-  var lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7600;
-  var g = A.createGain(); g.gain.value = 0.52;
-  src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(audio.ch.rain); src.start();
-
-  var s2 = A.createBufferSource();
-  s2.buffer = audio.noise.brown; s2.loop = true;
-  var lp2 = A.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 1300;
-  var g2 = A.createGain(); g2.gain.value = 0.28;
-  s2.connect(lp2); lp2.connect(g2); g2.connect(audio.ch.rain); s2.start();
+function buildLoopBuses(){
+  var keys = ['fire', 'wind', 'rain'];
+  for(var i = 0; i < keys.length; i++) loadLoop(keys[i], SOUND_SRC[keys[i]]);
 }
-function buildWindBus(){
-  var A = audio.ctx;
-  var src = A.createBufferSource();
-  src.buffer = audio.noise.brown; src.loop = true;
-  var bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 430; bp.Q.value = 0.9;
-  var lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1700;
-  var g = A.createGain(); g.gain.value = 0.62;
-  src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(audio.ch.wind); src.start();
-
-  var lfo = A.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.07;
-  var lfoG = A.createGain(); lfoG.gain.value = 250;
-  lfo.connect(lfoG); lfoG.connect(bp.frequency); lfo.start();
-
-  var lfo2 = A.createOscillator(); lfo2.type = 'sine'; lfo2.frequency.value = 0.11;
-  var lfo2G = A.createGain(); lfo2G.gain.value = 0.30;
-  lfo2.connect(lfo2G); lfo2G.connect(g.gain); lfo2.start();
+/* 폴백 <audio> 가 재생을 막혔을 때 — 다음 손가락질에 다시 튼다 */
+function resumeLoops(){
+  for(var k in audio.loops){
+    var l = audio.loops[k];
+    if(!l || !l.el || !l.el.paused) continue;
+    if(!state.audio || state.muted || document.hidden) continue;
+    try{
+      var p = l.el.play();
+      if(p && p.catch) p.catch(function(){});
+    } catch(e){}
+  }
+}
+function pausePlainLoops(){
+  for(var k in audio.loops){
+    var l = audio.loops[k];
+    if(l && l.mode === 'plain' && l.el){
+      try{ l.el.pause(); } catch(e){}
+    }
+  }
 }
 
 function volGain(key, v){
+  var c = CH_GAIN[key] || CH_GAIN.cricket;
   var x = clamp(v, 0, 100) / 100;
-  return Math.pow(x, 1.7) * CH_MAX[key];
+  return c.lo + (c.hi - c.lo) * Math.pow(x, c.curve);
+}
+function channelLevel(key){
+  var v = volGain(key, state.vol[key]);
+  if(key === 'fire') v *= clamp(vis.fire, 0, 1);            /* 낮이거나 비가 오면 불은 꺼져 있다 */
+  if(key === 'rain') v *= clamp(rainState.amount, 0, 1);    /* 물소리는 비가 올 때만 */
+  return v;
 }
 function applyVolumes(immediate){
   if(!audio.ctx || !audio.ch) return;
@@ -2847,12 +2921,18 @@ function applyVolumes(immediate){
   for(var i = 0; i < keys.length; i++){
     var k = keys[i], g = audio.ch[k];
     if(!g) continue;
-    var v = volGain(k, state.vol[k]);
-    if(k === 'fire') v *= clamp(vis.fire, 0, 1);   /* 낮에 불이 꺼지면 타는 소리도 멎는다 */
+    var v = channelLevel(k);
     try{
       if(immediate) g.gain.value = v;
-      else g.gain.setTargetAtTime(v, now, 0.12);
+      else g.gain.setTargetAtTime(v, now, (k === 'fire' || k === 'rain') ? 0.35 : 0.12);
     } catch(e){ g.gain.value = v; }
+  }
+  /* 게인 그래프에 붙이지 못한 <audio> 폴백은 요소 볼륨으로 조절한다 */
+  for(var kk in audio.loops){
+    var l = audio.loops[kk];
+    if(!l || l.mode !== 'plain' || !l.el) continue;
+    l.el.volume = clamp(channelLevel(kk), 0, 1);
+    l.el.muted = !!state.muted;
   }
 }
 
@@ -2978,17 +3058,17 @@ function startScheduler(){
         var at = audio.nextCrackle;
         if(Math.random() < 0.28){
           var n = rint(2, 5);                  /* 타닥타닥 */
-          for(var i = 0; i < n; i++) crackle(at + i * rnd(0.030, 0.078), rnd(0.32, 0.95) * fv);
+          for(var i = 0; i < n; i++) crackle(at + i * rnd(0.030, 0.078), rnd(0.32, 0.95) * fv * LIVE.crackle);
         } else {
-          crackle(at, rnd(0.18, 0.65) * fv);
+          crackle(at, rnd(0.18, 0.65) * fv * LIVE.crackle);
         }
         audio.nextCrackle = at + rnd(0.16, 1.3);
       }
       if(!audio.nextPop || audio.nextPop < now) audio.nextPop = now + rnd(5, 15);
-      if(audio.nextPop < now + 0.55){ woodPop(audio.nextPop, 0.7 * Math.min(1, fv * 1.6)); audio.nextPop += rnd(6, 18); }
+      if(audio.nextPop < now + 0.55){ woodPop(audio.nextPop, 0.7 * Math.min(1, fv * 1.6) * LIVE.pop); audio.nextPop += rnd(6, 18); }
     }
     var rv = state.vol.rain / 100;
-    if(rv > 0.01 && Math.random() < 0.20) dropPing(now + rnd(0.02, 0.14), rv);
+    if(rv > 0.01 && rainState.amount > 0.05 && Math.random() < 0.20) dropPing(now + rnd(0.02, 0.14), rv * LIVE.drop);
     var cv = state.vol.cricket / 100;
     if(cv > 0.01){
       if(now + 0.8 > audio.nextCricket){
@@ -3007,7 +3087,20 @@ function startAudio(){
       audio.ctx = new AudioCtor();
       audio.master = audio.ctx.createGain();
       audio.master.gain.value = state.muted ? 0 : 0.9;
-      audio.master.connect(audio.ctx.destination);
+      /* 세 가지 소리가 겹쳐도 찢어지지 않게 마지막에 살짝 눌러 준다 */
+      try{
+        audio.limiter = audio.ctx.createDynamicsCompressor();
+        audio.limiter.threshold.value = -6;
+        audio.limiter.knee.value = 6;
+        audio.limiter.ratio.value = 6;
+        audio.limiter.attack.value = 0.003;
+        audio.limiter.release.value = 0.25;
+        audio.master.connect(audio.limiter);
+        audio.limiter.connect(audio.ctx.destination);
+      } catch(e){
+        audio.limiter = null;
+        audio.master.connect(audio.ctx.destination);
+      }
       audio.ch = {};
       var keys = ['fire', 'rain', 'wind', 'cricket'];
       for(var i = 0; i < keys.length; i++){
@@ -3016,15 +3109,16 @@ function startAudio(){
         g.connect(audio.master);
         audio.ch[keys[i]] = g;
       }
-      audio.noise = {
-        white: makeNoise('white', 2.5),
-        pink: makeNoise('pink', 6),
-        brown: makeNoise('brown', 6)
-      };
-      buildFireBus(); buildRainBus(); buildWindBus();
+      /* 타닥·물방울 같은 짧은 소리의 씨앗 — 루프 소리는 MP3 가 맡는다 */
+      audio.noise = { white: makeNoise('white', 2.5) };
       applyVolumes(true);
+      buildLoopBuses();
       startScheduler();
       audio.nextCricket = audio.ctx.currentTime + 0.6;
+      if(!audio.kickBound){
+        audio.kickBound = true;
+        document.addEventListener('pointerdown', resumeLoops, true);
+      }
     } catch(e){
       audio.ctx = null;
       onNoAudio();
@@ -3034,6 +3128,7 @@ function startAudio(){
   try{ audio.ctx.resume(); } catch(e){}
   state.audio = true;
   updateSoundUI();
+  resumeLoops();
   return true;
 }
 function onNoAudio(){
@@ -3058,6 +3153,7 @@ function toggleSound(){
     catch(e){ audio.master.gain.value = state.muted ? 0 : 0.9; }
   }
   updateSoundUI();
+  applyVolumes();
   toast(state.muted ? '소리를 잠시 꺼 두었습니다' : '다시 소리를 켰습니다');
 }
 function updateSoundUI(){
@@ -3375,7 +3471,7 @@ function setZen(on){
 /* =====================================================================
    메인 루프
    ===================================================================== */
-var lastNow = 0, clock = 0, sceneAcc = 0, lastFireApplied = -1;
+var lastNow = 0, clock = 0, sceneAcc = 0, lastFireApplied = -1, lastRainApplied = -1;
 function frame(now){
   var dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
   lastNow = now;
@@ -3399,8 +3495,9 @@ function frame(now){
     var ie = byId('intro');
     if(ie && !ie.hidden) updateIntro();
   }
-  if(Math.abs(vis.fire - lastFireApplied) > 0.04){
+  if(Math.abs(vis.fire - lastFireApplied) > 0.04 || Math.abs(vis.rain - lastRainApplied) > 0.05){
     lastFireApplied = vis.fire;
+    lastRainApplied = vis.rain;
     applyVolumes();
   }
   mixPal(P, targetPal, 1 - Math.exp(-dt * 2.2));
@@ -3611,6 +3708,8 @@ function wire(){
       if(document.hidden) audio.ctx.suspend();
       else if(state.audio && !state.muted) audio.ctx.resume();
     } catch(e){}
+    if(document.hidden) pausePlainLoops();
+    else resumeLoops();
   });
 }
 
