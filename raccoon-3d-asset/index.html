@@ -565,7 +565,8 @@ let lastX = 0, lastY = 0;
 let pinch = null;
 let lastTap = 0, lastTapX = 0, lastTapY = 0;
 
-function clampDist(d) { return Math.max(3.4, Math.min(20, d)); }
+// 0.6x ~ 3x magnification around the default distance (7.0)
+function clampDist(d) { return Math.max(2.45, Math.min(11.6, d)); }
 
 canvas.addEventListener('pointerdown', function (ev) {
   if (ev.pointerType === 'touch' && ev.isPrimary === false) return;
