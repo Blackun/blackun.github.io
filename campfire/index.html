@@ -2743,7 +2743,7 @@ var audio = {
   nextCricket: 0, ready: false, loops: {}, fallback: false, kickBound: false
 };
 /* 방글이가 만든 30초 루프 3종 — 장작불 · 숲바람 · 물(비) */
-var SOUND_DIR = 'assets/sounds/';
+var SOUND_DIR = '/assets/sounds/';   /* 사이트 루트 기준 — /campfire/ 아래에서도 찾도록 */
 var SOUND_SRC = {
   fire: SOUND_DIR + 'campfire-fire.mp3',
   wind: SOUND_DIR + 'campfire-wind.mp3',
