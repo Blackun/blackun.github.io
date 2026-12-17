@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>라쿤 3D 에셋 테스트</title>
+<style>
+  :root { --safe-b: env(safe-area-inset-bottom, 0px); }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #a9c6d8;
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent; touch-action: none; overscroll-behavior: none;
+    color: #1d2420;
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #veil {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.0) 40%, rgba(20,32,26,0.18) 100%);
+  }
+
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 4px;
+    pointer-events: none;
+  }
+  #hud .title { font-size: 13px; font-weight: 700; letter-spacing: -0.2px; color: #16211b; }
+  #hud .meta {
+    font-size: 10.5px; line-height: 1.5; color: #33443a;
+    background: rgba(255,255,255,0.55); backdrop-filter: blur(6px);
+    border-radius: 8px; padding: 6px 9px; align-self: flex-start; max-width: 82%;
+  }
+  #hud .meta b { color: #1f5c3e; font-weight: 600; }
+  #clipLine { font-variant-numeric: tabular-nums; }
+
+  #stick {
+    position: fixed; left: 18px; bottom: calc(22px + var(--safe-b));
+    width: 132px; height: 132px; border-radius: 50%;
+    background: rgba(255,255,255,0.20);
+    border: 1.5px solid rgba(255,255,255,0.55);
+    backdrop-filter: blur(3px);
+    touch-action: none;
+  }
+  #stick::after {
+    content: ''; position: absolute; inset: 26px; border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.35);
+  }
+  #knob {
+    position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+    border-radius: 50%; background: rgba(255,255,255,0.85);
+    box-shadow: 0 4px 12px rgba(20,30,24,0.25);
+    transition: transform 0.06s linear;
+  }
+
+  #btns {
+    position: fixed; right: 16px; bottom: calc(24px + var(--safe-b));
+    display: flex; flex-direction: column; align-items: flex-end; gap: 9px;
+  }
+  #btns button {
+    font: inherit; font-size: 13px; font-weight: 600; color: #16301f;
+    border: 1.5px solid rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.72);
+    padding: 11px 15px; border-radius: 22px; min-width: 84px;
+    box-shadow: 0 3px 10px rgba(20,30,24,0.16);
+    touch-action: manipulation; cursor: pointer;
+  }
+  #btns button:active { transform: scale(0.96); }
+  #btns button.on { background: #2f6b46; color: #f3fbf5; border-color: #2f6b46; }
+
+  #hint {
+    position: fixed; left: 0; right: 0; bottom: calc(4px + var(--safe-b));
+    text-align: center; font-size: 10px; color: rgba(28,40,33,0.62); pointer-events: none;
+  }
+  #loading {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #22372b; background: rgba(214,231,240,0.9); z-index: 20;
+    transition: opacity 0.35s ease;
+  }
+  #loading.gone { opacity: 0; pointer-events: none; }
+  #err {
+    position: fixed; left: 8px; right: 8px; top: 8px; z-index: 30; display: none;
+    background: #7c1d1d; color: #fff; font-size: 11px; line-height: 1.4;
+    padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="veil"></div>
+
+<div id="hud">
+  <div class="title">라쿤 3D 에셋 테스트</div>
+  <div class="meta">
+    Kenney <i>Animated Characters Retro</i> (CC0, kenney.nl) · 클립 <b id="clipLine">Idle</b>
+  </div>
+</div>
+
+<div id="stick"><div id="knob"></div></div>
+
+<div id="btns">
+  <button id="btnSlow" type="button">0.3x 느리게</button>
+  <button id="btnCrouch" type="button">앉기</button>
+  <button id="btnJump" type="button">점프</button>
+</div>
+
+<div id="hint">조이스틱 이동 · 화면 드래그 시점 · 두 손가락/휠 줌 · 두 번 탭 리셋</div>
+<div id="loading">에셋 불러오는 중…</div>
+<div id="err"></div>
+
+<script type="importmap">
+{ "imports": { "three": "./three.module.min.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './GLTFLoader.js';
+
+const errBox = document.getElementById('err');
+function showError(msg) {
+  errBox.style.display = 'block';
+  errBox.textContent = String(msg);
+}
+window.addEventListener('error', function (e) {
+  showError('JS 오류: ' + (e.message || e));
+});
+window.addEventListener('unhandledrejection', function (e) {
+  showError('로드 실패: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+});
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+
+// ---------- light ----------
+const hemi = new THREE.HemisphereLight(0xdff0ff, 0x6f7a54, 1.05);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff3dd, 2.1);
+sun.position.set(6, 11, 7);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -7; sun.shadow.camera.right = 7;
+sun.shadow.camera.top = 7; sun.shadow.camera.bottom = -7;
+sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 40;
+sun.shadow.bias = -0.0012;
+sun.shadow.normalBias = 0.02;
+scene.add(sun);
+scene.add(sun.target);
+const rim = new THREE.DirectionalLight(0xbcd7ff, 0.55);
+rim.position.set(-7, 5, -6);
+scene.add(rim);
+
+// ---------- ground & scenery ----------
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(46, 64),
+  new THREE.MeshStandardMaterial({ color: 0x8fa473, roughness: 1, metalness: 0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const ringGeo = new THREE.RingGeometry(46, 49, 64);
+const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x6d8659, transparent: true, opacity: 0.55 }));
+ring.rotation.x = -Math.PI / 2;
+ring.position.y = 0.005;
+scene.add(ring);
+
+function makePine(x, z, s, tint) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11 * s, 0.15 * s, 0.7 * s, 6),
+    new THREE.MeshStandardMaterial({ color: 0x5b4634, roughness: 1 })
+  );
+  trunk.position.y = 0.35 * s;
+  const c1 = new THREE.Mesh(
+    new THREE.ConeGeometry(0.85 * s, 1.5 * s, 7),
+    new THREE.MeshStandardMaterial({ color: tint, roughness: 1, flatShading: true })
+  );
+  c1.position.y = 1.35 * s;
+  const c2 = new THREE.Mesh(
+    new THREE.ConeGeometry(0.64 * s, 1.25 * s, 7),
+    new THREE.MeshStandardMaterial({ color: tint, roughness: 1, flatShading: true })
+  );
+  c2.position.y = 2.1 * s;
+  c1.castShadow = true; c2.castShadow = true; trunk.castShadow = true;
+  g.add(trunk, c1, c2);
+  g.position.set(x, 0, z);
+  g.rotation.y = Math.random() * Math.PI;
+  return g;
+}
+
+function makeRock(x, z, s) {
+  const m = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(s, 0),
+    new THREE.MeshStandardMaterial({ color: 0x9aa0a2, roughness: 1, flatShading: true })
+  );
+  m.position.set(x, s * 0.55, z);
+  m.rotation.set(Math.random(), Math.random(), Math.random());
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+const greens = [0x3f6b46, 0x466f4a, 0x37603f, 0x4a7452];
+const rnd = (function () {
+  let seed = 20261217;
+  return function () {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+})();
+
+for (let i = 0; i < 26; i++) {
+  const a = rnd() * Math.PI * 2;
+  const r = 11 + rnd() * 26;
+  const s = 0.9 + rnd() * 0.9;
+  scene.add(makePine(Math.cos(a) * r, Math.sin(a) * r, s, greens[i % greens.length]));
+}
+for (let i = 0; i < 12; i++) {
+  const a = rnd() * Math.PI * 2;
+  const r = 4 + rnd() * 24;
+  scene.add(makeRock(Math.cos(a) * r, Math.sin(a) * r, 0.16 + rnd() * 0.3));
+}
+
+// ---------- raccoon dressing helpers ----------
+const FUR = 0x7a6248;
+const FUR_DARK = 0x3c2c22;
+const FUR_LIGHT = 0xe6d2ad;
+const EAR_IN = 0xc7a68a;
+const BEANIE = 0x6f7148;
+const BEANIE_CUFF = 0x8b8d5c;
+const POMPOM = 0xe3d5b4;
+
+function mat(color, rough) {
+  return new THREE.MeshStandardMaterial({
+    color: color,
+    roughness: rough === undefined ? 0.92 : rough,
+    metalness: 0.0,
+    flatShading: false
+  });
+}
+
+// Head local anchor: head bone sits at the base of the skull, its centre is +0.49 up.
+const HEAD_CTR = new THREE.Vector3(0, 0.49, -0.02);
+
+function buildEars(c) {
+  const group = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Group();
+    const outer = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat(FUR));
+    outer.scale.set(0.185, 0.205, 0.075);
+    outer.castShadow = true;
+    const inner = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat(EAR_IN, 0.95));
+    inner.scale.set(0.105, 0.12, 0.04);
+    inner.position.set(0, 0, 0.06);
+    ear.add(outer, inner);
+    ear.position.set(c.x + side * 0.40, c.y + 0.30, c.z - 0.02);
+    ear.rotation.set(0.10, 0, side * -0.34);
+    group.add(ear);
+  }
+  return group;
+}
+
+function buildBeanie(c) {
+  const g = new THREE.Group();
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    mat(BEANIE, 0.98)
+  );
+  cap.scale.set(0.478, 0.405, 0.508);
+  cap.position.set(c.x, c.y + 0.21, c.z);
+  cap.castShadow = true;
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.10, 26), mat(BEANIE_CUFF, 0.98));
+  cuff.scale.set(0.482, 1, 0.512);
+  cuff.position.set(c.x, c.y + 0.215, c.z);
+  cuff.castShadow = true;
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.098, 14, 10), mat(POMPOM, 1));
+  pom.position.set(c.x, c.y + 0.66, c.z);
+  pom.castShadow = true;
+  g.add(cap, cuff, pom);
+  return g;
+}
+
+function buildNose(c) {
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat(0x1b1411, 0.45));
+  nose.scale.set(0.062, 0.05, 0.045);
+  nose.position.set(c.x, c.y - 0.20, c.z + 0.51);
+  nose.castShadow = true;
+  return nose;
+}
+
+function buildTail(base) {
+  const g = new THREE.Group();
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(base.x, base.y + 0.15, base.z - 0.10),
+    new THREE.Vector3(base.x, base.y + 0.05, base.z - 0.45),
+    new THREE.Vector3(base.x, base.y + 0.25, base.z - 0.80),
+    new THREE.Vector3(base.x, base.y + 0.75, base.z - 0.95),
+    new THREE.Vector3(base.x, base.y + 1.22, base.z - 0.82),
+    new THREE.Vector3(base.x, base.y + 1.44, base.z - 0.52)
+  ], false, 'uniform', 0.5);
+  const N = 30;
+  const radii = [0.10, 0.14, 0.16, 0.155, 0.12, 0.07];
+  const geo = new THREE.SphereGeometry(1, 12, 8);
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const p = curve.getPoint(t);
+    const fi = t * (radii.length - 1);
+    const i0 = Math.min(Math.floor(fi), radii.length - 2);
+    const fr = fi - i0;
+    const rad = radii[i0] * (1 - fr) + radii[i0 + 1] * fr;
+    const band = Math.floor(t * 7);
+    const color = band % 2 === 0 ? FUR : FUR_DARK;
+    const seg = new THREE.Mesh(geo, mat(color, 0.95));
+    seg.scale.set(rad, rad * 1.08, rad);
+    seg.position.copy(p);
+    seg.castShadow = true;
+    g.add(seg);
+  }
+  const tip = new THREE.Mesh(geo, mat(FUR_DARK, 0.95));
+  tip.scale.set(0.062, 0.07, 0.062);
+  tip.position.copy(curve.getPoint(0.998));
+  tip.castShadow = true;
+  g.add(tip);
+  return g;
+}
+
+// ---------- character ----------
+const modelRoot = new THREE.Group();
+scene.add(modelRoot);
+
+const state = {
+  clip: 'Idle',
+  crouch: false,
+  slow: false,
+  jumping: false,
+  speed: 0
+};
+
+let mixer = null;
+const actions = {};
+let activeAction = null;
+let ready = false;
+
+function setClipLabel(name) {
+  state.clip = name;
+  document.getElementById('clipLine').textContent = name;
+}
+
+function fadeTo(name, dur, loop) {
+  const next = actions[name];
+  if (!next) return;
+  if (activeAction === next && next.isRunning()) return;
+  next.reset();
+  next.setLoop(loop === undefined ? THREE.LoopRepeat : loop, loop === THREE.LoopOnce ? 1 : Infinity);
+  next.clampWhenFinished = (loop === THREE.LoopOnce);
+  next.enabled = true;
+  next.setEffectiveTimeScale(1);
+  next.setEffectiveWeight(1);
+  if (activeAction && activeAction !== next) {
+    next.crossFadeFrom(activeAction, dur === undefined ? 0.22 : dur, false);
+    next.play();
+  } else {
+    next.fadeIn(dur === undefined ? 0.22 : dur).play();
+  }
+  activeAction = next;
+  setClipLabel(name);
+}
+
+const loader = new GLTFLoader();
+loader.load('./raccoon.glb', function (gltf) {
+  const model = gltf.scene;
+  model.traverse(function (o) {
+    if (o.isMesh || o.isSkinnedMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+      o.frustumCulled = false;
+      const m = o.material;
+      if (m && m.name === 'skin') {
+        m.roughness = 0.9;
+        m.metalness = 0.0;
+      }
+    }
+  });
+
+  const tex = new THREE.TextureLoader().load('./skin-raccoon.png', function (t) {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.flipY = false;
+    t.needsUpdate = true;
+  });
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false;
+  tex.anisotropy = 4;
+  model.traverse(function (o) {
+    if ((o.isMesh || o.isSkinnedMesh) && o.material && o.material.name === 'skin') {
+      o.material.map = tex;
+      o.material.needsUpdate = true;
+    }
+  });
+
+  modelRoot.add(model);
+
+  mixer = new THREE.AnimationMixer(model);
+  for (const clip of gltf.animations) {
+    actions[clip.name] = mixer.clipAction(clip);
+  }
+  const idle = actions['Idle'];
+  if (idle) {
+    idle.play();
+    activeAction = idle;
+  }
+  setClipLabel('Idle');
+
+  mixer.addEventListener('finished', function (e) {
+    if (state.jumping && e.action === actions['Jump']) {
+      state.jumping = false;
+      if (state.crouch) fadeTo('Crouch', 0.2);
+      else if (state.speed > 0.12) fadeTo('Walk', 0.18);
+      else fadeTo('Idle', 0.22);
+    }
+  });
+
+  // accessories need current head/tail anchor positions
+  model.updateMatrixWorld(true);
+  const headBone = model.getObjectByName('Head');
+  const hipsBone = model.getObjectByName('Hips');
+
+  if (headBone) {
+    const headPos = new THREE.Vector3();
+    headBone.getWorldPosition(headPos);
+    const c = headPos.clone().add(HEAD_CTR);
+    const dress = new THREE.Group();
+    dress.add(buildEars(c), buildBeanie(c), buildNose(c));
+    scene.add(dress);
+    scene.updateMatrixWorld(true);
+    headBone.attach(dress);
+  }
+
+  if (hipsBone) {
+    const hipsPos = new THREE.Vector3();
+    hipsBone.getWorldPosition(hipsPos);
+    const tail = buildTail(hipsPos.clone());
+    scene.add(tail);
+    scene.updateMatrixWorld(true);
+    hipsBone.attach(tail);
+  }
+
+  sun.target.position.set(0, 1, 0);
+  sun.target.updateMatrixWorld();
+
+  ready = true;
+  window.__raccoonReady = true;
+  const loading = document.getElementById('loading');
+  loading.classList.add('gone');
+  setTimeout(function () { loading.style.display = 'none'; }, 400);
+}, undefined, function (err) {
+  showError('raccoon.glb 로드 실패: ' + (err && err.message ? err.message : err));
+});
+
+// ---------- joystick ----------
+const stick = document.getElementById('stick');
+const knob = document.getElementById('knob');
+const input = { x: 0, y: 0, active: false };
+let stickId = null;
+
+function stickSet(ev) {
+  const r = stick.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  let dx = ev.clientX - cx;
+  let dy = ev.clientY - cy;
+  const max = r.width * 0.34;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+  knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+  input.x = dx / max;
+  input.y = dy / max;
+  input.active = true;
+  const mag = Math.min(1, Math.sqrt(input.x * input.x + input.y * input.y));
+  state.speed = mag;
+}
+
+stick.addEventListener('pointerdown', function (ev) {
+  if (stickId !== null) return;
+  stickId = ev.pointerId;
+  stick.setPointerCapture(ev.pointerId);
+  stickSet(ev);
+  ev.preventDefault();
+});
+stick.addEventListener('pointermove', function (ev) {
+  if (ev.pointerId !== stickId) return;
+  stickSet(ev);
+  ev.preventDefault();
+});
+function stickEnd(ev) {
+  if (ev.pointerId !== stickId) return;
+  stickId = null;
+  input.x = 0; input.y = 0; input.active = false; state.speed = 0;
+  knob.style.transform = 'translate(0px,0px)';
+}
+stick.addEventListener('pointerup', stickEnd);
+stick.addEventListener('pointercancel', stickEnd);
+
+// ---------- camera orbit / zoom ----------
+const cam = { yaw: Math.PI, pitch: 0.22, dist: 8.2, tYaw: Math.PI, tPitch: 0.22, tDist: 8.2 };
+let dragId = null;
+let lastX = 0, lastY = 0;
+let pinch = null;
+let lastTap = 0, lastTapX = 0, lastTapY = 0;
+
+function clampDist(d) { return Math.max(3.4, Math.min(20, d)); }
+
+canvas.addEventListener('pointerdown', function (ev) {
+  if (ev.pointerType === 'touch' && ev.isPrimary === false) return;
+  if (ev.pointerId === stickId) return;
+  dragId = ev.pointerId;
+  lastX = ev.clientX; lastY = ev.clientY;
+  canvas.setPointerCapture(ev.pointerId);
+
+  const now = performance.now();
+  const dx = ev.clientX - lastTapX, dy = ev.clientY - lastTapY;
+  if (now - lastTap < 320 && dx * dx + dy * dy < 900) {
+    cam.tDist = 8.2; cam.tPitch = 0.22; cam.tYaw = Math.PI;
+    lastTap = 0;
+  } else {
+    lastTap = now; lastTapX = ev.clientX; lastTapY = ev.clientY;
+  }
+});
+
+canvas.addEventListener('pointermove', function (ev) {
+  if (ev.pointerId === dragId) {
+    const dx = ev.clientX - lastX;
+    const dy = ev.clientY - lastY;
+    lastX = ev.clientX; lastY = ev.clientY;
+    cam.tYaw -= dx * 0.006;
+    cam.tPitch = Math.max(-0.15, Math.min(1.05, cam.tPitch + dy * 0.004));
+  }
+});
+
+function canvasEnd(ev) {
+  if (ev.pointerId === dragId) dragId = null;
+}
+canvas.addEventListener('pointerup', canvasEnd);
+canvas.addEventListener('pointercancel', canvasEnd);
+
+canvas.addEventListener('touchstart', function (ev) {
+  if (ev.touches.length === 2) {
+    const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+    const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+    pinch = { d: Math.sqrt(dx * dx + dy * dy), dist: cam.tDist };
+    dragId = null;
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchmove', function (ev) {
+  if (ev.touches.length === 2 && pinch) {
+    const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+    const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    cam.tDist = clampDist(pinch.dist * (pinch.d / Math.max(d, 1)));
+    ev.preventDefault();
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', function (ev) {
+  if (ev.touches.length < 2) pinch = null;
+}, { passive: true });
+
+canvas.addEventListener('wheel', function (ev) {
+  cam.tDist = clampDist(cam.tDist + ev.deltaY * 0.006);
+  ev.preventDefault();
+}, { passive: false });
+
+// ---------- buttons ----------
+document.getElementById('btnJump').addEventListener('click', function () {
+  if (!ready || !actions['Jump']) return;
+  state.jumping = true;
+  state.crouch = false;
+  document.getElementById('btnCrouch').classList.remove('on');
+  fadeTo('Jump', 0.1, THREE.LoopOnce);
+});
+
+document.getElementById('btnCrouch').addEventListener('click', function () {
+  if (!ready || !actions['Crouch']) return;
+  state.crouch = !state.crouch;
+  this.classList.toggle('on', state.crouch);
+  if (state.crouch) {
+    state.jumping = false;
+    fadeTo('Crouch', 0.22);
+  } else {
+    fadeTo(state.speed > 0.12 ? 'Walk' : 'Idle', 0.22);
+  }
+});
+
+document.getElementById('btnSlow').addEventListener('click', function () {
+  state.slow = !state.slow;
+  this.classList.toggle('on', state.slow);
+  if (mixer) mixer.timeScale = state.slow ? 0.3 : 1;
+});
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+const camTarget = new THREE.Vector3(0, 1.9, 0);
+const desiredCamPos = new THREE.Vector3();
+const moveVec = new THREE.Vector3();
+let yawTarget = 0;
+
+const WALK_SPEED = 2.35;
+
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  // smooth camera params
+  cam.dist += (cam.tDist - cam.dist) * Math.min(1, dt * 9);
+  cam.yaw += (cam.tYaw - cam.yaw) * Math.min(1, dt * 9);
+  cam.pitch += (cam.tPitch - cam.pitch) * Math.min(1, dt * 9);
+
+  camTarget.x = modelRoot.position.x;
+  camTarget.z = modelRoot.position.z;
+  camTarget.y = 1.85;
+  const cx = Math.sin(cam.yaw) * Math.cos(cam.pitch);
+  const cz = Math.cos(cam.yaw) * Math.cos(cam.pitch);
+  const cy = Math.sin(cam.pitch);
+  desiredCamPos.set(
+    camTarget.x + cx * cam.dist,
+    camTarget.y + cy * cam.dist,
+    camTarget.z + cz * cam.dist
+  );
+  if (desiredCamPos.y < 0.7) desiredCamPos.y = 0.7;
+  camera.position.lerp(desiredCamPos, Math.min(1, dt * 9));
+  camera.lookAt(camTarget);
+
+  sun.position.set(camTarget.x + 6, 11, camTarget.z + 7);
+  sun.target.position.set(camTarget.x, 1, camTarget.z);
+  sun.target.updateMatrixWorld();
+
+  // movement
+  let mag = Math.sqrt(input.x * input.x + input.y * input.y);
+  if (mag > 1) mag = 1;
+  const walking = ready && mag > 0.14 && !state.crouch && !state.jumping;
+  if (mag > 0.14 && state.crouch) {
+    state.crouch = false;
+    document.getElementById('btnCrouch').classList.remove('on');
+  }
+
+  if (mag > 0.14) {
+    // camera-relative directions on the ground plane
+    const fwdX = -cx, fwdZ = -cz;
+    const fLen = Math.sqrt(fwdX * fwdX + fwdZ * fwdZ) || 1;
+    const fx = fwdX / fLen, fz = fwdZ / fLen;
+    const rx = fz, rz = -fx;
+    moveVec.set(
+      fx * (-input.y) + rx * input.x,
+      0,
+      fz * (-input.y) + rz * input.x
+    );
+    if (moveVec.lengthSq() > 1e-6) {
+      moveVec.normalize();
+      yawTarget = Math.atan2(moveVec.x, moveVec.z);
+      const speed = WALK_SPEED * mag;
+      if (!state.crouch) {
+        modelRoot.position.x += moveVec.x * speed * dt;
+        modelRoot.position.z += moveVec.z * speed * dt;
+        const lim = 34;
+        modelRoot.position.x = Math.max(-lim, Math.min(lim, modelRoot.position.x));
+        modelRoot.position.z = Math.max(-lim, Math.min(lim, modelRoot.position.z));
+      }
+    }
+  }
+
+  // smooth yaw toward target (shortest path)
+  let d = yawTarget - modelRoot.rotation.y;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  modelRoot.rotation.y += d * Math.min(1, dt * 9);
+
+  if (ready && !state.jumping) {
+    if (walking && actions['Walk']) {
+      if (state.clip !== 'Walk') fadeTo('Walk', 0.18);
+      if (actions['Walk']) actions['Walk'].setEffectiveTimeScale(0.85 + 0.45 * mag);
+    } else if (!state.crouch && actions['Idle'] && state.clip !== 'Idle') {
+      fadeTo('Idle', 0.24);
+    }
+  }
+
+  if (mixer) mixer.update(dt);
+  renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(tick);
+
+window.addEventListener('resize', function () {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+});
+</script>
+</body>
+</html>
