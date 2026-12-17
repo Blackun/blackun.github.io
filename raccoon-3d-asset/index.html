@@ -296,37 +296,56 @@ function buildNose(c) {
   return nose;
 }
 
-function buildTail(base) {
+const TAIL_PTS = [
+  [0.000, 1.392, -0.069, 0.100, 0],
+  [0.000, 1.377, -0.109, 0.107, 0],
+  [0.000, 1.353, -0.164, 0.114, 0],
+  [0.000, 1.327, -0.229, 0.121, 0],
+  [0.000, 1.304, -0.299, 0.128, 0],
+  [0.000, 1.291, -0.368, 0.134, 1],
+  [0.000, 1.294, -0.431, 0.141, 1],
+  [0.000, 1.309, -0.495, 0.144, 1],
+  [0.000, 1.333, -0.561, 0.148, 1],
+  [0.000, 1.365, -0.626, 0.151, 0],
+  [0.000, 1.407, -0.687, 0.154, 0],
+  [0.000, 1.457, -0.741, 0.158, 0],
+  [0.000, 1.518, -0.786, 0.160, 0],
+  [0.000, 1.593, -0.825, 0.159, 1],
+  [0.000, 1.679, -0.859, 0.158, 1],
+  [0.000, 1.772, -0.887, 0.157, 1],
+  [0.000, 1.867, -0.907, 0.156, 1],
+  [0.000, 1.958, -0.917, 0.155, 0],
+  [0.000, 2.043, -0.918, 0.151, 0],
+  [0.000, 2.131, -0.908, 0.145, 0],
+  [0.000, 2.219, -0.889, 0.139, 0],
+  [0.000, 2.303, -0.863, 0.133, 1],
+  [0.000, 2.382, -0.832, 0.127, 1],
+  [0.000, 2.450, -0.796, 0.121, 1],
+  [0.000, 2.507, -0.754, 0.113, 1],
+  [0.000, 2.556, -0.698, 0.104, 0],
+  [0.000, 2.598, -0.637, 0.096, 0],
+  [0.000, 2.632, -0.577, 0.087, 0],
+  [0.000, 2.660, -0.525, 0.079, 0],
+  [0.000, 2.682, -0.489, 0.070, 1]
+];
+
+function buildTail() {
   const g = new THREE.Group();
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(base.x, base.y + 0.15, base.z - 0.10),
-    new THREE.Vector3(base.x, base.y + 0.05, base.z - 0.45),
-    new THREE.Vector3(base.x, base.y + 0.25, base.z - 0.80),
-    new THREE.Vector3(base.x, base.y + 0.75, base.z - 0.95),
-    new THREE.Vector3(base.x, base.y + 1.22, base.z - 0.82),
-    new THREE.Vector3(base.x, base.y + 1.44, base.z - 0.52)
-  ], false, 'uniform', 0.5);
-  const N = 30;
-  const radii = [0.10, 0.14, 0.16, 0.155, 0.12, 0.07];
   const geo = new THREE.SphereGeometry(1, 12, 8);
-  for (let i = 0; i < N; i++) {
-    const t = i / (N - 1);
-    const p = curve.getPoint(t);
-    const fi = t * (radii.length - 1);
-    const i0 = Math.min(Math.floor(fi), radii.length - 2);
-    const fr = fi - i0;
-    const rad = radii[i0] * (1 - fr) + radii[i0 + 1] * fr;
-    const band = Math.floor(t * 7);
-    const color = band % 2 === 0 ? FUR : FUR_DARK;
-    const seg = new THREE.Mesh(geo, mat(color, 0.95));
-    seg.scale.set(rad, rad * 1.08, rad);
-    seg.position.copy(p);
+  const furMat = mat(FUR, 0.95);
+  const darkMat = mat(FUR_DARK, 0.95);
+  for (let i = 0; i < TAIL_PTS.length; i++) {
+    const p = TAIL_PTS[i];
+    const seg = new THREE.Mesh(geo, p[4] === 0 ? furMat : darkMat);
+    seg.scale.set(p[3], p[3] * 1.08, p[3]);
+    seg.position.set(p[0], p[1], p[2]);
     seg.castShadow = true;
     g.add(seg);
   }
-  const tip = new THREE.Mesh(geo, mat(FUR_DARK, 0.95));
+  const last = TAIL_PTS[TAIL_PTS.length - 1];
+  const tip = new THREE.Mesh(geo, darkMat);
   tip.scale.set(0.062, 0.07, 0.062);
-  tip.position.copy(curve.getPoint(0.998));
+  tip.position.set(last[0], last[1] + 0.055, last[2] - 0.03);
   tip.castShadow = true;
   g.add(tip);
   return g;
@@ -335,6 +354,11 @@ function buildTail(base) {
 // ---------- character ----------
 const modelRoot = new THREE.Group();
 scene.add(modelRoot);
+let tailGroup = null;
+let headBone = null;
+let hipsBone = null;
+const hipsBindLocal = new THREE.Vector3();
+const hipsNow = new THREE.Vector3();
 
 const state = {
   clip: 'Idle',
@@ -429,8 +453,8 @@ loader.load('./raccoon.glb', function (gltf) {
 
   // accessories need current head/tail anchor positions
   model.updateMatrixWorld(true);
-  const headBone = model.getObjectByName('Head');
-  const hipsBone = model.getObjectByName('Hips');
+  headBone = model.getObjectByName('Head');
+  hipsBone = model.getObjectByName('Hips');
 
   if (headBone) {
     const headPos = new THREE.Vector3();
@@ -444,12 +468,10 @@ loader.load('./raccoon.glb', function (gltf) {
   }
 
   if (hipsBone) {
-    const hipsPos = new THREE.Vector3();
-    hipsBone.getWorldPosition(hipsPos);
-    const tail = buildTail(hipsPos.clone());
-    scene.add(tail);
-    scene.updateMatrixWorld(true);
-    hipsBone.attach(tail);
+    hipsBone.getWorldPosition(hipsBindLocal);
+    modelRoot.worldToLocal(hipsBindLocal);
+    tailGroup = buildTail();
+    modelRoot.add(tailGroup);
   }
 
   sun.target.position.set(0, 1, 0);
@@ -458,8 +480,8 @@ loader.load('./raccoon.glb', function (gltf) {
   ready = true;
   window.__raccoonReady = true;
   window.__dbg = {
-    scene: scene, model: model, head: headBone, hips: hipsBone,
-    tailKids: (hipsBone && hipsBone.children.length) || 0,
+    scene: scene, model: model, head: headBone, hips: hipsBone, tail: tailGroup,
+    tailKids: tailGroup ? tailGroup.children.length : -1,
     headKids: (headBone && headBone.children.length) || 0
   };
   const loading = document.getElementById('loading');
@@ -697,6 +719,18 @@ function tick() {
   }
 
   if (mixer) mixer.update(dt);
+
+  if (tailGroup && hipsBone) {
+    modelRoot.updateMatrixWorld(true);
+    hipsBone.getWorldPosition(hipsNow);
+    modelRoot.worldToLocal(hipsNow);
+    tailGroup.position.set(
+      hipsNow.x - hipsBindLocal.x,
+      hipsNow.y - hipsBindLocal.y,
+      hipsNow.z - hipsBindLocal.z
+    );
+  }
+
   renderer.render(scene, camera);
 }
 
