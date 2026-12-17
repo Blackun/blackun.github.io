@@ -96,7 +96,7 @@
   </div>
 </div>
 
-<div id="stick"><div id="knob"></div></div>
+<div id="stick"><div id="knob" role="slider" tabindex="0" aria-label="이동 스틱"></div></div>
 
 <div id="btns">
   <button id="btnSlow" type="button">0.3x 느리게</button>
@@ -297,36 +297,36 @@ function buildNose(c) {
 }
 
 const TAIL_PTS = [
-  [0.000, 1.392, -0.069, 0.100, 0],
-  [0.000, 1.377, -0.109, 0.107, 0],
-  [0.000, 1.353, -0.164, 0.114, 0],
-  [0.000, 1.327, -0.229, 0.121, 0],
-  [0.000, 1.304, -0.299, 0.128, 0],
-  [0.000, 1.291, -0.368, 0.134, 1],
-  [0.000, 1.294, -0.431, 0.141, 1],
-  [0.000, 1.309, -0.495, 0.144, 1],
-  [0.000, 1.333, -0.561, 0.148, 1],
-  [0.000, 1.365, -0.626, 0.151, 0],
-  [0.000, 1.407, -0.687, 0.154, 0],
-  [0.000, 1.457, -0.741, 0.158, 0],
-  [0.000, 1.518, -0.786, 0.160, 0],
-  [0.000, 1.593, -0.825, 0.159, 1],
-  [0.000, 1.679, -0.859, 0.158, 1],
-  [0.000, 1.772, -0.887, 0.157, 1],
-  [0.000, 1.867, -0.907, 0.156, 1],
-  [0.000, 1.958, -0.917, 0.155, 0],
-  [0.000, 2.043, -0.918, 0.151, 0],
-  [0.000, 2.131, -0.908, 0.145, 0],
-  [0.000, 2.219, -0.889, 0.139, 0],
-  [0.000, 2.303, -0.863, 0.133, 1],
-  [0.000, 2.382, -0.832, 0.127, 1],
-  [0.000, 2.450, -0.796, 0.121, 1],
-  [0.000, 2.507, -0.754, 0.113, 1],
-  [0.000, 2.556, -0.698, 0.104, 0],
-  [0.000, 2.598, -0.637, 0.096, 0],
-  [0.000, 2.632, -0.577, 0.087, 0],
-  [0.000, 2.660, -0.525, 0.079, 0],
-  [0.000, 2.682, -0.489, 0.070, 1]
+  [0.000, 1.392, -0.129, 0.115, 0],
+  [0.000, 1.377, -0.170, 0.123, 0],
+  [0.000, 1.353, -0.226, 0.131, 0],
+  [0.000, 1.327, -0.294, 0.138, 0],
+  [0.000, 1.304, -0.365, 0.146, 0],
+  [0.000, 1.291, -0.436, 0.154, 1],
+  [0.000, 1.294, -0.502, 0.161, 1],
+  [0.000, 1.308, -0.567, 0.165, 1],
+  [0.000, 1.331, -0.635, 0.169, 1],
+  [0.000, 1.363, -0.703, 0.174, 0],
+  [0.000, 1.405, -0.766, 0.178, 0],
+  [0.000, 1.456, -0.821, 0.182, 0],
+  [0.000, 1.519, -0.866, 0.185, 0],
+  [0.000, 1.599, -0.904, 0.184, 1],
+  [0.000, 1.691, -0.937, 0.183, 1],
+  [0.000, 1.791, -0.962, 0.182, 1],
+  [0.000, 1.892, -0.980, 0.181, 1],
+  [0.000, 1.987, -0.988, 0.180, 0],
+  [0.000, 2.074, -0.987, 0.176, 0],
+  [0.000, 2.161, -0.976, 0.169, 0],
+  [0.000, 2.246, -0.955, 0.162, 0],
+  [0.000, 2.328, -0.928, 0.155, 1],
+  [0.000, 2.404, -0.894, 0.148, 1],
+  [0.000, 2.470, -0.857, 0.141, 1],
+  [0.000, 2.526, -0.811, 0.132, 1],
+  [0.000, 2.575, -0.752, 0.121, 0],
+  [0.000, 2.617, -0.687, 0.111, 0],
+  [0.000, 2.652, -0.623, 0.101, 0],
+  [0.000, 2.680, -0.567, 0.090, 0],
+  [0.000, 2.702, -0.529, 0.080, 1]
 ];
 
 function buildTail() {
@@ -344,7 +344,7 @@ function buildTail() {
   }
   const last = TAIL_PTS[TAIL_PTS.length - 1];
   const tip = new THREE.Mesh(geo, darkMat);
-  tip.scale.set(0.062, 0.07, 0.062);
+  tip.scale.set(0.07, 0.078, 0.07);
   tip.position.set(last[0], last[1] + 0.055, last[2] - 0.03);
   tip.castShadow = true;
   g.add(tip);
@@ -535,9 +535,29 @@ function stickEnd(ev) {
 stick.addEventListener('pointerup', stickEnd);
 stick.addEventListener('pointercancel', stickEnd);
 
+
+// keyboard (desktop): arrows / WASD move the character
+const keys = { up: false, down: false, left: false, right: false };
+const KEYMAP = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right'
+};
+window.addEventListener('keydown', function (ev) {
+  const k = KEYMAP[ev.key];
+  if (!k) return;
+  keys[k] = true;
+  ev.preventDefault();
+});
+window.addEventListener('keyup', function (ev) {
+  const k = KEYMAP[ev.key];
+  if (!k) return;
+  keys[k] = false;
+  ev.preventDefault();
+});
+
 // ---------- camera orbit / zoom ----------
 const CAM_YAW0 = 0.62;
-const cam = { yaw: CAM_YAW0, pitch: 0.2, dist: 8.0, tYaw: CAM_YAW0, tPitch: 0.2, tDist: 8.0 };
+const cam = { yaw: CAM_YAW0, pitch: 0.19, dist: 7.0, tYaw: CAM_YAW0, tPitch: 0.19, tDist: 7.0 };
 let dragId = null;
 let lastX = 0, lastY = 0;
 let pinch = null;
@@ -555,7 +575,7 @@ canvas.addEventListener('pointerdown', function (ev) {
   const now = performance.now();
   const dx = ev.clientX - lastTapX, dy = ev.clientY - lastTapY;
   if (now - lastTap < 320 && dx * dx + dy * dy < 900) {
-    cam.tDist = 8.0; cam.tPitch = 0.2; cam.tYaw = CAM_YAW0;
+    cam.tDist = 7.0; cam.tPitch = 0.19; cam.tYaw = CAM_YAW0;
     lastTap = 0;
   } else {
     lastTap = now; lastTapX = ev.clientX; lastTapY = ev.clientY;
@@ -670,8 +690,14 @@ function tick() {
   sun.target.updateMatrixWorld();
 
   // movement
-  let mag = Math.sqrt(input.x * input.x + input.y * input.y);
+  let inx = input.x, iny = input.y;
+  if (!input.active) {
+    inx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    iny = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+  }
+  let mag = Math.sqrt(inx * inx + iny * iny);
   if (mag > 1) mag = 1;
+  state.speed = mag;
   const walking = ready && mag > 0.14 && !state.crouch && !state.jumping;
   if (mag > 0.14 && state.crouch) {
     state.crouch = false;
@@ -685,9 +711,9 @@ function tick() {
     const fx = fwdX / fLen, fz = fwdZ / fLen;
     const rx = fz, rz = -fx;
     moveVec.set(
-      fx * (-input.y) + rx * input.x,
+      fx * (-iny) + rx * inx,
       0,
-      fz * (-input.y) + rz * input.x
+      fz * (-iny) + rz * inx
     );
     if (moveVec.lengthSq() > 1e-6) {
       moveVec.normalize();
