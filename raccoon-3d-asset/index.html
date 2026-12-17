@@ -45,12 +45,14 @@
   #stick::after {
     content: ''; position: absolute; inset: 26px; border-radius: 50%;
     border: 1px dashed rgba(255,255,255,0.35);
+    pointer-events: none;
   }
   #knob {
     position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
     border-radius: 50%; background: rgba(255,255,255,0.85);
     box-shadow: 0 4px 12px rgba(20,30,24,0.25);
     transition: transform 0.06s linear;
+    z-index: 2; touch-action: none;
   }
 
   #btns {
