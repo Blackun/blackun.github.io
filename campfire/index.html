@@ -74,9 +74,9 @@ h1,h2,p{margin:0}
 }
 
 /* ---------------- 라쿤 조작 (스틱 + 동작) ---------------- */
-.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
 .stick{
-  position:relative;width:92px;border-radius:50%;flex:none;
+  position:relative;width:92px;aspect-ratio:1/1;border-radius:50%;flex:none;
   background:radial-gradient(52% 52% at 50% 44%, rgba(255,186,120,.13), rgba(18,12,8,.34) 72%);
   border:1px solid rgba(255,186,124,.22);
   backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15);
@@ -95,20 +95,35 @@ h1,h2,p{margin:0}
   transition:transform .12s ease-out;will-change:transform;pointer-events:none;
 }
 .stick.act .stick-knob{transition:none}
-.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
-.pad{
-  display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;padding:6px 1px;
-  border-radius:13px;background:var(--panel);border:1px solid var(--line2);color:var(--ink);
-  backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
-  box-shadow:var(--sh);transition:background .18s ease,border-color .18s ease,transform .12s ease;
-}
-.pad b{font-size:17px;line-height:1.1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.pad span{font-size:9.5px;letter-spacing:-.02em;color:rgba(255,226,196,.72);white-space:nowrap}
-.pad:active{transform:scale(.97);background:rgba(255,140,60,.14)}
-.pad.on{border-color:rgba(255,168,92,.55);background:rgba(255,130,45,.20)}
-.pad.on span{color:#FFE3C2}
-.pad[disabled]{opacity:.42}
 body.zen .play{opacity:0;pointer-events:none;transition:opacity .45s ease}
+
+/* 캐릭터 옆에 뜨는 조작 아이콘 (점프 · 기기 · 불쬐기) */
+.racmenu{
+  position:fixed;left:0;top:0;z-index:8;display:grid;gap:5px;padding:5px;border-radius:16px;
+  background:rgba(21,14,10,.78);border:1px solid rgba(255,186,124,.22);
+  box-shadow:0 16px 40px -22px #000, 0 1px 0 rgba(255,215,170,.08) inset;
+  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  transform:translateY(-50%);will-change:left,top;animation:racIn .16s ease both;
+}
+@keyframes racIn{from{opacity:0;transform:translateY(-50%) scale(.94)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+.racmenu::before{
+  content:'';position:absolute;left:-6px;top:50%;width:8px;height:8px;margin-top:-4px;
+  border-radius:2px;background:rgba(21,14,10,.78);
+  border-left:1px solid rgba(255,186,124,.22);border-bottom:1px solid rgba(255,186,124,.22);
+  transform:rotate(45deg);
+}
+.racmenu button{
+  display:grid;justify-items:center;gap:1px;width:52px;padding:6px 2px 5px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);color:var(--ink);
+  transition:background .16s ease,border-color .16s ease,transform .12s ease,opacity .16s ease;
+}
+.racmenu b{font-size:15px;line-height:1.1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.racmenu span{font-size:9px;letter-spacing:-.02em;color:rgba(255,226,196,.72);white-space:nowrap}
+.racmenu button:active{transform:scale(.96);background:rgba(255,140,60,.16)}
+.racmenu button.on{border-color:rgba(255,168,92,.55);background:rgba(255,130,45,.20)}
+.racmenu button.on span{color:#FFE3C2}
+.racmenu button[disabled]{opacity:.42}
+body.zen .racmenu{opacity:0;pointer-events:none;transition:opacity .3s ease}
 
 /* ---------------- top bar ---------------- */
 .topbar{
@@ -134,7 +149,7 @@ body.zen .play{opacity:0;pointer-events:none;transition:opacity .45s ease}
   margin-top:2px;font-size:10px;letter-spacing:.10em;color:rgba(255,214,170,.58);
 }
 .wxchip{
-  display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px 2px 7px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:4px;margin-top:0;padding:3px 8px 3px 7px;border-radius:999px;
   max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
   background:rgba(14,10,8,.40);border:1px solid rgba(255,190,130,.15);
   font-family:var(--num);font-size:9.5px;letter-spacing:.01em;color:rgba(255,226,196,.72);
@@ -142,6 +157,8 @@ body.zen .play{opacity:0;pointer-events:none;transition:opacity .45s ease}
   transition:background .2s ease,border-color .2s ease,opacity .2s ease;
 }
 .wxchip .ic{font-size:10px;line-height:1;flex:none}
+.wxchip .caret{font-size:8px;line-height:1;opacity:.62;margin-left:2px;flex:none}
+.wxchip[aria-expanded="true"]{background:rgba(255,150,70,.20);border-color:rgba(255,180,110,.42)}
 .wxchip[aria-busy="true"]{opacity:.5}
 .wxchip:active{background:rgba(255,150,70,.22);border-color:rgba(255,180,110,.42)}
 .chip{
@@ -168,49 +185,41 @@ body.zen .play{opacity:0;pointer-events:none;transition:opacity .45s ease}
   max-width:540px;margin:0 auto;display:grid;gap:7px;min-width:0;position:relative;
   pointer-events:auto;
 }
-.moods{
-  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;min-width:0;
+/* 좌측 상단 날씨 상태창 → 시간대·날씨 드랍다운 */
+.wxwrap{position:relative;margin-top:4px;min-width:0}
+.wxmenu{
+  position:absolute;left:0;top:calc(100% + 5px);z-index:12;min-width:194px;
+  display:grid;gap:2px;padding:5px;border-radius:14px;
+  background:rgba(21,14,10,.94);border:1px solid rgba(255,186,124,.22);
+  box-shadow:0 22px 50px -22px #000, 0 1px 0 rgba(255,215,170,.08) inset;
+  backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
+  animation:wxIn .15s ease both;transform-origin:top left;
 }
-.mood{
-  position:relative;display:grid;gap:1px;justify-items:center;padding:7px 2px 6px;border-radius:12px;
-  background:var(--panel);border:1px solid var(--line2);color:var(--muted);
-  backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
-  transition:background .22s ease, color .22s ease, border-color .22s ease, transform .18s ease;
-  box-shadow:var(--sh);
+@keyframes wxIn{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+.wxopt{
+  display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:8px;
+  padding:8px 9px;border-radius:10px;text-align:left;color:var(--ink);min-height:34px;
+  transition:background .16s ease,color .16s ease;
 }
-.mood b{font-size:11.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
-.mood span{font-family:var(--num);font-size:9px;letter-spacing:.04em;color:rgba(255,210,170,.42);white-space:nowrap}
-.mood[aria-selected="true"]{
-  background:linear-gradient(165deg, rgba(255,168,84,.94), rgba(214,84,24,.92));
-  border-color:rgba(255,200,140,.55);color:#2A1205;
-  box-shadow:0 6px 20px -10px rgba(255,120,40,.9), 0 1px 0 rgba(255,235,205,.55) inset;
+.wxopt .ic{font-size:12px;line-height:1;text-align:center}
+.wxopt b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.wxopt em{font-style:normal;font-family:var(--num);font-size:9px;letter-spacing:.06em;color:rgba(255,210,170,.42);white-space:nowrap}
+.wxopt:hover{background:rgba(255,255,255,.06)}
+.wxopt:active{background:rgba(255,140,60,.18)}
+.wxopt[aria-selected="true"]{
+  background:linear-gradient(165deg, rgba(255,178,96,.95), rgba(214,84,24,.92));
+  color:#2A1205;box-shadow:0 6px 18px -10px rgba(255,120,40,.9), 0 1px 0 rgba(255,235,205,.5) inset;
 }
-.mood[aria-selected="true"] span{color:rgba(48,20,4,.62)}
-.mood:active{transform:scale(.975)}
+.wxopt[aria-selected="true"] em{color:rgba(48,20,4,.60)}
 
 .panel{
   background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);
   backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
   box-shadow:var(--sh);
 }
-.actions{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
-.act{
-  display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border-radius:13px;
-  background:var(--panel);border:1px solid var(--line2);color:var(--ink);
-  backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
-  transition:background .18s ease, border-color .18s ease, transform .12s ease;
-  box-shadow:var(--sh);min-width:0;
-}
-.act b{font-size:16px;line-height:1.15;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.act span{font-size:11px;letter-spacing:-.01em;color:rgba(255,226,196,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.act:active{transform:scale(.97);background:rgba(255,140,60,.14)}
-.act.on{border-color:rgba(255,168,92,.55);background:rgba(255,130,45,.18)}
-.act.on span{color:#FFE3C2}
-.act:disabled{opacity:.4}
-.act.wet{opacity:.5}
 
 .mixer{
-  display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;
+  display:grid;grid-template-columns:1fr;gap:1px 10px;
   padding:7px 10px 6px;border-radius:14px;
 }
 .mix{display:grid;grid-template-columns:14px minmax(0,1fr) 27px;align-items:center;gap:5px;min-width:0}
@@ -360,22 +369,26 @@ input[type=range]:focus-visible{outline:2px solid rgba(255,170,90,.6);outline-of
   box-shadow:0 12px 34px -18px #000;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.zen-exit{
-  position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:8;
-  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,200,150,.16);color:rgba(255,225,195,.42);
-  font-size:12px;opacity:.5;transition:opacity .25s ease;
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+/* 우측 상단 눈 아이콘 — 감상 모드 켜기/끄기 */
+.eyes{
+  display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;
+  background:var(--panel);border:1px solid var(--line);color:rgba(255,230,200,.80);
+  font-size:14px;line-height:1;
+  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:var(--sh);transition:background .2s ease,border-color .2s ease,color .2s ease,transform .12s ease;
 }
-.zen-exit:active{opacity:.9}
+.eyes[aria-pressed="true"]{background:rgba(255,140,60,.20);border-color:rgba(255,175,105,.48);color:#FFE7C6}
+.eyes:active{transform:scale(.96)}
+.topright{display:flex;align-items:center;gap:8px;flex:none}
 
-/* zen mode: hide everything but the scene */
-body.zen .topbar,
+/* zen mode: hide everything but the scene — 우측 상단 눈 아이콘은 그대로 남는다 */
+body.zen .brand,
+body.zen #soundChip,
 body.zen .dock,
 body.zen .timer-float,
-body.zen .vignette{opacity:0;pointer-events:none;transition:opacity .45s ease}
-body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
-.topbar,.dock,.timer-float{transition:opacity .35s ease, transform .35s ease}
+body.zen .vignette{opacity:0;pointer-events:none}
+body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
+.brand,#soundChip,.dock,.timer-float{transition:opacity .35s ease, transform .35s ease}
 
 /* ---------------- wide ---------------- */
 @media (min-width:900px){
@@ -387,16 +400,8 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
     left:auto;right:22px;bottom:22px;width:368px;padding:0;
   }
   .dock-in{max-width:none;gap:8px}
-  .moods{gap:6px}
-  .mood{padding:9px 2px 8px}
-  .mood b{font-size:12px}
   .play{gap:9px}
   .stick{width:98px}
-  .pad b{font-size:18px}
-  .pad span{font-size:10px}
-  .act{padding:10px 12px;min-height:44px}
-  .act b{font-size:18px}
-  .act span{font-size:11px}
   .mixer{grid-template-columns:1fr;gap:3px;padding:10px 12px}
   .mix{grid-template-columns:16px minmax(0,1fr) 30px;gap:8px}
   .mix .ic{font-size:12px}
@@ -408,16 +413,18 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
   .timer-float{top:auto;bottom:auto;left:22px;transform:none;top:calc(74px + env(safe-area-inset-top))}
 }
 @media (max-height:520px){
-  .dock{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
-  .dock-in{gap:5px}
-  .act{padding:6px 2px 5px}
+  /* 낮은 화면: 도크는 아래 가운데로 (오른쪽 패널이 라쿤을 가리지 않도록) */
+  .dock{left:0;right:0;bottom:0;width:auto;padding:0 12px calc(6px + env(safe-area-inset-bottom))}
+  .dock-in{max-width:540px;margin:0 auto;gap:5px}
   .mixer{padding:4px 8px}
-  .moods{display:none}
   .stick{width:74px}
   .stick-knob{width:32px;height:32px;margin:-16px 0 0 -16px}
   .stick::after{font-size:7.5px;bottom:4px}
-  .pad{padding:4px 1px}
-  .pad b{font-size:15px}
+  /* 낮은 화면(가로로 눕힌 폰)에서는 아이콘을 가로 한 줄로 */
+  .racmenu{grid-auto-flow:column;grid-auto-columns:auto}
+  .racmenu::before{display:none}
+  .racmenu button{width:48px;padding:5px 2px 4px}
+  .racmenu b{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){
   .chip.pulse{animation:none}
@@ -443,14 +450,20 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
     <div class="brand-txt">
       <h1>숲속 캠핑 모닥불</h1>
       <p class="num" id="stats">장작 0 · 고민 0</p>
-      <button class="wxchip" id="wxChip" type="button" aria-label="실시간 날씨를 다시 확인합니다">
-        <span class="ic" id="wxIcon" aria-hidden="true">🕗</span><span id="wxTxt">실시간 · 확인 중</span>
-      </button>
+      <div class="wxwrap">
+        <button class="wxchip" id="wxChip" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="시간대·날씨 고르기 — 실시간·낮·밤·비·눈">
+          <span class="ic" id="wxIcon" aria-hidden="true">🕗</span><span id="wxTxt">실시간 · 확인 중</span><span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="wxmenu" id="wxMenu" role="listbox" aria-label="시간대·날씨" hidden></div>
+      </div>
     </div>
   </div>
-  <button class="chip" id="soundChip" type="button" aria-pressed="false" aria-label="소리 켜기">
-    <span class="ic" id="soundIcon">🔈</span><span id="soundLbl">소리 켜기</span>
-  </button>
+  <div class="topright">
+    <button class="eyes" id="zenToggle" type="button" aria-pressed="false" aria-label="감상 모드 켜기 — 조작부를 숨기고 불만 봅니다"><span aria-hidden="true">👁️</span></button>
+    <button class="chip" id="soundChip" type="button" aria-pressed="false" aria-label="소리 켜기">
+      <span class="ic" id="soundIcon">🔈</span><span id="soundLbl">소리 켜기</span>
+    </button>
+  </div>
 </header>
 
 <div class="timer-float" id="timerFloat" hidden>
@@ -465,14 +478,24 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
       <div class="stick idle" id="stick" role="application" aria-label="라쿤 이동 스틱 — 살짝 밀면 걷고, 끝까지 밀면 달립니다">
         <div class="stick-knob" id="stickKnob"></div>
       </div>
-      <div class="pads">
-        <button class="pad" id="btnJump" type="button"><b>⤴️</b><span>점프</span></button>
-        <button class="pad" id="btnProne" type="button" aria-pressed="false"><b>🐾</b><span>기기</span></button>
-        <button class="pad" id="btnWarm" type="button"><b>🔥</b><span>불쬐기</span></button>
+      <div class="mixer panel" id="mixer">
+        <div class="mix">
+          <span class="ic">🔥</span>
+          <input type="range" id="volFire" min="0" max="100" step="1" value="70" aria-label="모닥불 소리 크기">
+          <span class="v" id="volFireV">70</span>
+        </div>
+        <div class="mix">
+          <span class="ic">🌲</span>
+          <input type="range" id="volWind" min="0" max="100" step="1" value="32" aria-label="밤바람 소리 크기">
+          <span class="v" id="volWindV">32</span>
+        </div>
+        <div class="mix">
+          <span class="ic">🦗</span>
+          <input type="range" id="volCricket" min="0" max="100" step="1" value="40" aria-label="풀벌레 소리 크기">
+          <span class="v" id="volCricketV">40</span>
+        </div>
       </div>
     </div>
-
-    <div class="moods" role="tablist" aria-label="시간대 분위기" id="moods"></div>
 
     <div class="timer-panel panel" id="timerPanel" hidden>
       <div class="tp-head"><b>모닥불 타이머</b><span>장작 한 타임 · 집중과 휴식</span></div>
@@ -484,31 +507,15 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
       </div>
     </div>
 
-    <div class="actions">
-      <button class="act" id="btnZen" type="button" aria-label="조작부를 숨기고 불만 봅니다"><b>👁️</b><span>감상 모드</span></button>
-    </div>
-
-    <div class="mixer panel" id="mixer">
-      <div class="mix">
-        <span class="ic">🔥</span>
-        <input type="range" id="volFire" min="0" max="100" step="1" value="70" aria-label="모닥불 소리 크기">
-        <span class="v" id="volFireV">70</span>
-      </div>
-      <div class="mix">
-        <span class="ic">🌲</span>
-        <input type="range" id="volWind" min="0" max="100" step="1" value="32" aria-label="밤바람 소리 크기">
-        <span class="v" id="volWindV">32</span>
-      </div>
-      <div class="mix">
-        <span class="ic">🦗</span>
-        <input type="range" id="volCricket" min="0" max="100" step="1" value="40" aria-label="풀벌레 소리 크기">
-        <span class="v" id="volCricketV">40</span>
-      </div>
-    </div>
   </div>
 </div>
 
-<button class="zen-exit" id="zenExit" type="button" aria-label="감상 모드 종료" hidden>👁️</button>
+<!-- 라쿤을 톡 누르면 캐릭터 옆에 뜨는 조작 아이콘 -->
+<div class="racmenu" id="racMenu" role="menu" aria-label="라쿤 동작" hidden>
+  <button id="racJump" type="button" role="menuitem"><b aria-hidden="true">⤴️</b><span>점프</span></button>
+  <button id="racProne" type="button" role="menuitem" aria-pressed="false"><b aria-hidden="true">🐾</b><span>기기</span></button>
+  <button id="racWarm" type="button" role="menuitem"><b aria-hidden="true">🔥</b><span>불쬐기</span></button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1085,9 +1092,10 @@ var G = {};
 
 function layout(){
   var wide = W >= 900;
+  var bottomDock = !wide || H <= 520;      /* 가로로 눕힌 폰은 도크가 아래 가운데 */
   var dockEl = byId('dock');
-  var dockH = (dockEl && !wide) ? dockEl.offsetHeight : 0;
-  var bottomPad = wide ? H * 0.11 : Math.max(dockH + H * 0.055, H * 0.30);
+  var dockH = (bottomDock && dockEl) ? dockEl.offsetHeight : 0;
+  var bottomPad = bottomDock ? Math.max(dockH + H * 0.055, H * 0.30) : H * 0.11;
 
   G.fireY = H - bottomPad;
   G.horizon = Math.max(H * 0.24, G.fireY - H * 0.335);
@@ -3413,28 +3421,50 @@ function toastTick(dt){
 function renderStats(){
   byId('stats').textContent = '장작 ' + state.logs + ' · 고민 ' + state.worries;
 }
+
+/* 좌측 상단 날씨 상태창 → 시간대·날씨 드랍다운 */
+var wxMenuOpen = false;
 function buildSceneChips(){
-  var wrap = byId('moods');
+  var wrap = byId('wxMenu');
   if(!wrap) return;
   for(var i = 0; i < MODE_LIST.length; i++){
     (function(m){
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'mood';
-      b.setAttribute('role', 'tab');
+      b.className = 'wxopt';
+      b.setAttribute('role', 'option');
+      var b0 = document.createElement('span');
+      b0.className = 'ic'; b0.setAttribute('aria-hidden', 'true');
+      b0.textContent = m.icon;
       var b1 = document.createElement('b');
       b1.textContent = m.label;
-      var s1 = document.createElement('span');
+      var s1 = document.createElement('em');
       s1.textContent = m.sub;
-      b.appendChild(b1); b.appendChild(s1);
+      b.appendChild(b0); b.appendChild(b1); b.appendChild(s1);
       b.setAttribute('aria-selected', String(m.id === state.mode));
-      b.addEventListener('click', function(){ setMode(m.id); });
+      b.addEventListener('click', function(){ setMode(m.id); closeWxMenu(); });
       wrap.appendChild(b);
       modeBtns[m.id] = { btn: b, sub: s1 };
     })(MODE_LIST[i]);
   }
   updateClockSub();
 }
+function openWxMenu(){
+  var menu = byId('wxMenu'), chip = byId('wxChip');
+  if(!menu || !chip) return;
+  wxMenuOpen = true;
+  menu.hidden = false;
+  chip.setAttribute('aria-expanded', 'true');
+}
+function closeWxMenu(){
+  var menu = byId('wxMenu'), chip = byId('wxChip');
+  if(!wxMenuOpen) return;
+  wxMenuOpen = false;
+  if(menu) menu.hidden = true;
+  if(chip) chip.setAttribute('aria-expanded', 'false');
+}
+function toggleWxMenu(){ wxMenuOpen ? closeWxMenu() : openWxMenu(); }
+
 function updateClockSub(){
   if(modeBtns.live) modeBtns.live.sub.textContent = clockText();
 }
@@ -3449,6 +3479,7 @@ function setMode(id){
   applyScene();
   updateWxChip();
   updateIntro();
+  if(id === 'live') fetchWeather();
   if(changed && id === 'rain' && !state.audio) startAudio();
   if(!changed) return;
   if(id === 'live') toast('실시간으로 돌아갔습니다');
@@ -3648,8 +3679,12 @@ function burnWorry(){
 function setZen(on){
   state.zen = on;
   document.body.classList.toggle('zen', on);
-  byId('zenExit').hidden = !on;
-  if(on) toast('감상 모드 — 오른쪽 위 눈 모양을 누르면 돌아옵니다');
+  var tg = byId('zenToggle');
+  if(tg){
+    tg.setAttribute('aria-pressed', on ? 'true' : 'false');
+    tg.setAttribute('aria-label', on ? '감상 모드 끄기 — 조작부를 다시 보입니다' : '감상 모드 켜기 — 조작부를 숨기고 불만 봅니다');
+  }
+  if(on){ closeRacMenu(); toast('감상 모드 — 오른쪽 위 눈 모양을 누르면 돌아옵니다'); }
 }
 
 /* =====================================================================
@@ -3714,6 +3749,59 @@ function wireStick(){
   window.addEventListener('blur', stickEnd);
 }
 
+/* =====================================================================
+   캐릭터 선택 → 캐릭터 오른쪽 플로팅 아이콘 (점프 · 기기 · 불쬐기)
+   ===================================================================== */
+var racMenuEl = null, racMenuOpen = false;
+
+function openRacMenu(){
+  var R = window.Raccoon3D;
+  if(!R || R.failed || !R.ready || R.hidden) return;
+  if(state.zen) return;
+  racMenuOpen = true;
+  if(racMenuEl){ racMenuEl.hidden = false; }
+  syncRacMenuBtns();
+  positionRacMenu();
+}
+function closeRacMenu(){
+  if(!racMenuOpen) return;
+  racMenuOpen = false;
+  if(racMenuEl) racMenuEl.hidden = true;
+}
+function toggleRacMenu(){ racMenuOpen ? closeRacMenu() : openRacMenu(); }
+
+/* 캐릭터의 3D 화면 좌표를 따라가고, 화면 밖으로 나가면 안쪽으로 잡아당간다 */
+function positionRacMenu(){
+  if(!racMenuOpen || !racMenuEl) return;
+  var R = window.Raccoon3D;
+  var box = (R && !R.failed && R.screenBox) ? R.screenBox() : null;
+  if(!box){ closeRacMenu(); return; }
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var mw = racMenuEl.offsetWidth || 62;
+  var mh = racMenuEl.offsetHeight || 132;
+  var gap = 12, pad = 8;
+  var x = box.right + gap;
+  if(x + mw > vw - pad) x = vw - mw - pad;      /* 오른쪽 끝에서도 잘리지 않게 */
+  if(x < pad) x = pad;
+  /* 상단 바와 하단 도크 사이로 세로도 가둔다 */
+  var topLimit = 64;
+  var dockEl = byId('dock');
+  var botLimit = vh - 10;
+  if(dockEl && !state.zen){
+    var dr = dockEl.getBoundingClientRect();
+    if(dr.height > 0) botLimit = Math.min(botLimit, dr.top - 6);
+  }
+  var y = (box.top + box.bottom) / 2;
+  var half = mh / 2;
+  if(botLimit - topLimit < mh){ y = (topLimit + botLimit) / 2; }
+  else {
+    if(y - half < topLimit) y = topLimit + half;
+    if(y + half > botLimit) y = botLimit - half;
+  }
+  racMenuEl.style.left = Math.round(x) + 'px';
+  racMenuEl.style.top = Math.round(y) + 'px';
+}
+
 function raccoonCmd(what){
   var R = window.Raccoon3D;
   if(!R || R.failed){
@@ -3776,30 +3864,42 @@ function feedRaccoon(){
     rain: rainAmount(), snow: clamp(P.snow, 0, 1), ambient: clamp(P.ambient, 0, 1)
   });
 
+  /* 비가 와 라쿤이 텐트로 들어가면 플로팅 아이콘도 접는다 */
+  if(racMenuOpen){
+    if(R.hidden) closeRacMenu();
+    else positionRacMenu();
+  }
+
   var s = (R.state || '') + '|' + (R.hidden ? 1 : 0) + '|' + (R.ready ? 1 : 0);
   if(s === lastRacState) return;
   lastRacState = s;
+  syncRacMenuBtns();
+}
+
+/* 아이콘의 활성 상태(기기 중 · 불쬐기 중)와 비활성 표시 */
+function syncRacMenuBtns(){
+  var R = window.Raccoon3D;
+  if(!R || R.failed || !padEl.prone) return;
   var st = R.state || '';
-  var seated = (st === 'seated' || st === 'sitDown');
   var prone = (st === 'prone' || st === 'crawl' || st === 'goProne');
   var busy = !R.ready || R.hidden;
-  if(padEl.prone){
-    padEl.prone.classList.toggle('on', !!R.ready && prone);
-    padEl.prone.setAttribute('aria-pressed', prone ? 'true' : 'false');
-    padEl.prone.querySelector('span').textContent = prone ? '일어나기' : '기기';
-    padEl.prone.disabled = !!busy;
-  }
+  padEl.prone.classList.toggle('on', !!R.ready && prone);
+  padEl.prone.setAttribute('aria-pressed', prone ? 'true' : 'false');
+  padEl.prone.setAttribute('aria-label', prone ? '라쿤 일어나기' : '라쿤 기기');
+  padEl.prone.querySelector('span').textContent = prone ? '일어나기' : '기기';
+  padEl.prone.disabled = !!busy;
   if(padEl.jump) padEl.jump.disabled = !!busy;
   if(padEl.warm) padEl.warm.disabled = !!busy;
 }
 
 function wireRaccoonUI(){
-  padEl.jump = byId('btnJump');
-  padEl.prone = byId('btnProne');
-  padEl.warm = byId('btnWarm');
-  if(padEl.jump) padEl.jump.addEventListener('click', function(){ raccoonCmd('jump'); });
-  if(padEl.prone) padEl.prone.addEventListener('click', function(){ raccoonCmd('prone'); });
-  if(padEl.warm) padEl.warm.addEventListener('click', function(){ raccoonCmd('warm'); });
+  racMenuEl = byId('racMenu');
+  padEl.jump = byId('racJump');
+  padEl.prone = byId('racProne');
+  padEl.warm = byId('racWarm');
+  if(padEl.jump) padEl.jump.addEventListener('click', function(){ raccoonCmd('jump'); positionRacMenu(); });
+  if(padEl.prone) padEl.prone.addEventListener('click', function(){ raccoonCmd('prone'); setTimeout(syncRacMenuBtns, 60); positionRacMenu(); });
+  if(padEl.warm) padEl.warm.addEventListener('click', function(){ raccoonCmd('warm'); positionRacMenu(); });
   wireStick();
   wireKeys();
 }
@@ -3996,7 +4096,15 @@ function swipeEnd(ev, cancelled){
   if(cancelled || fired || ptrCount() > 1) return;
   var dx = ev.clientX - swipe.x0, dy = ev.clientY - swipe.y0;
   if(swipeEval(dx, dy)) return;                  /* 손 떼는 순간에 기준을 넘겨도 발동 */
-  if(Math.abs(dx) < 12 && Math.abs(dy) < 12) pokeRaccoon();   /* 가만히 톡 = 점프 */
+  if(Math.abs(dx) < 12 && Math.abs(dy) < 12) tapRaccoon();   /* 가만히 톡 = 캐릭터 선택 */
+}
+
+/* 톡 누르면 캐릭터가 선택돼 오른쪽에 조작 아이콘이 뜬다 (다시 톡 = 닫기) */
+function tapRaccoon(){
+  var R = window.Raccoon3D;
+  if(!R || R.failed){ pokeRaccoon(); return; }    /* 3D 가 없으면 예전처럼 2D 라쿤이 반응 */
+  if(!R.ready) return;
+  toggleRacMenu();
 }
 
 function wire(){
@@ -4008,21 +4116,24 @@ function wire(){
   byId('worrySheet').addEventListener('click', function(ev){
     if(ev.target === this) closeWorry();
   });
-  byId('btnZen').addEventListener('click', function(){ setZen(true); });
-  byId('zenExit').addEventListener('click', function(){ setZen(false); });
+  byId('zenToggle').addEventListener('click', function(){ setZen(!state.zen); });
   byId('soundChip').addEventListener('click', toggleSound);
   var wxBtn = byId('wxChip');
-  if(wxBtn) wxBtn.addEventListener('click', function(){
-    fetchWeather();
-    var info = wxInfo();
-    if(wx.ok && info.known){
-      toast('실시간 ' + info.icon + ' ' + info.label +
-        (wx.temp === null ? '' : ' ' + Math.round(wx.temp) + '°') + ' · ' + clockText() + ' 갱신');
-    } else if(wx.busy){
-      toast('바깥 날씨를 확인하는 중');
-    } else {
-      toast('날씨는 못 받았어요 · 시간에 맞춰 둡니다');
-    }
+  if(wxBtn) wxBtn.addEventListener('click', function(ev){
+    ev.stopPropagation();
+    toggleWxMenu();
+  });
+  var wxDrop = byId('wxMenu');
+  if(wxDrop) wxDrop.addEventListener('click', function(ev){ ev.stopPropagation(); });
+  document.addEventListener('pointerdown', function(ev){
+    if(!wxMenuOpen) return;
+    var t = ev.target;
+    if(wxDrop && wxDrop.contains(t)) return;
+    if(wxBtn && wxBtn.contains(t)) return;
+    closeWxMenu();
+  });
+  window.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape'){ closeWxMenu(); closeRacMenu(); }
   });
   var bTimer = byId('btnTimer');
   var timerPanel = byId('timerPanel');
@@ -4076,11 +4187,16 @@ function wire(){
     var rs = G.racS || 0;
     if(tentHit(x, y)){ toast('라쿤은 비를 피해 텐트 안에서 쿨쿨 자고 있어요 ⛺💤'); return; }
     var R = window.Raccoon3D;
+    var hitRac = false;
     if(R && !R.failed){
-      if(R.hitTest && R.hitTest(x, y, 10)){ ev.preventDefault(); swipeStart(ev, ev.clientX, ev.clientY); return; }
+      if(R.hitTest && R.hitTest(x, y, 14)){ hitRac = true; ev.preventDefault(); swipeStart(ev, ev.clientX, ev.clientY); }
     } else if(rs && racHit(x, y)){
-      pokeRaccoon(); return;
+      pokeRaccoon(); closeRacMenu(); return;
     }
+    if(!hitRac){
+      closeRacMenu();                             /* 배경을 탭하면 플로팅 아이콘이 닫힌다 */
+    }
+    if(hitRac) return;
     if(woodPileHit(x, y)){ tapWoodPile(); return; }   /* 화덕 타원보다 먼저 — 장작더미 */
     var dx = (x - G.fireX) / (G.pitRx * 2.15);
     var dy = (y - (G.fireY - G.fireH * 0.28)) / (G.pitRx * 1.95);
@@ -4136,7 +4252,6 @@ function wire(){
 /* 검증용 — 화면의 실제 상태를 읽기만 하는 훅 */
 window.CampfireScene = {
   debug: function(){
-    var b = byId('btnZen');
     var wg = woodPileGeom();
     return {
       mode: state.mode, manual: state.manualFire, kind: scene.kind,
@@ -4149,7 +4264,9 @@ window.CampfireScene = {
       audio: state.audio, muted: state.muted,
       embers: fire.embers.length, smoke: (G.smoke || []).length,
       swipeActive: swipe.id !== null, swipeFired: swipe.fired,
-      btn: b ? (b.className + '|' + b.textContent) : '',
+      zen: !!state.zen, zenPressed: byId('zenToggle') ? byId('zenToggle').getAttribute('aria-pressed') : null,
+      wxOpen: wxMenuOpen, wxHidden: byId('wxMenu') ? byId('wxMenu').hidden : null,
+      racMenuOpen: racMenuOpen, racMenuHidden: racMenuEl ? racMenuEl.hidden : null,
       introHidden: byId('intro') ? byId('intro').hidden : null
     };
   }
@@ -4791,7 +4908,21 @@ api.hitTest = function(px, py, pad){
 };
 var _hitRay = new THREE.Raycaster();
 var _hitNdc = new THREE.Vector2();
-var HIT_OFFS = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+var HIT_OFFS = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1],
+                [0.72, 0.72], [-0.72, 0.72], [0.72, -0.72], [-0.72, -0.72]];
+
+/* 캐릭터가 화면에서 차지하는 사각형 (CSS px) — 플로팅 아이콘 배치용 */
+api.screenBox = function(){
+  if(!api.ready || S.hidden || !L) return null;
+  var flat = (S.mode === 'prone' || S.mode === 'crawl');
+  var h = L.heightPx * (flat ? 0.62 : 1.04);
+  var w = L.heightPx * (flat ? 0.92 : 0.60);
+  var sx = W / 2 + S.x;
+  var sy = L.racY + S.z * ST;
+  return { x: +sx.toFixed(1), y: +sy.toFixed(1),
+           left: +(sx - w / 2).toFixed(1), right: +(sx + w / 2).toFixed(1),
+           top: +(sy - h).toFixed(1), bottom: +(sy + 6).toFixed(1) };
+};
 
 api.debug = function(){
   return { state: S.mode, clip: api.clip, x: +S.x.toFixed(1), z: +S.z.toFixed(1), rot: +S.rot.toFixed(2),
