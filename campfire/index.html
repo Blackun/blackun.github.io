@@ -193,7 +193,7 @@ body.zen .play{opacity:0;pointer-events:none;transition:opacity .45s ease}
   backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
   box-shadow:var(--sh);
 }
-.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .act{
   display:grid;justify-items:center;gap:2px;padding:8px 2px 7px;border-radius:13px;
   background:var(--panel);border:1px solid var(--line2);color:var(--ink);
@@ -202,11 +202,12 @@ body.zen .play{opacity:0;pointer-events:none;transition:opacity .45s ease}
   box-shadow:var(--sh);min-width:0;
 }
 .act b{font-size:16px;line-height:1.15;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.act span{font-size:10px;letter-spacing:-.02em;color:rgba(255,226,196,.72);white-space:nowrap}
+.act span{font-size:10px;letter-spacing:-.02em;color:rgba(255,226,196,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .act:active{transform:scale(.97);background:rgba(255,140,60,.14)}
 .act.on{border-color:rgba(255,168,92,.55);background:rgba(255,130,45,.18)}
 .act.on span{color:#FFE3C2}
 .act:disabled{opacity:.4}
+.act.wet{opacity:.5}
 
 .mixer{
   display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;
@@ -484,6 +485,7 @@ body.zen .topbar,body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
     </div>
 
     <div class="actions">
+      <button class="act" id="btnFire" type="button" aria-pressed="false" aria-label="모닥불 켜기"><b>🔥</b><span>불 켜기</span></button>
       <button class="act" id="btnLog" type="button" aria-label="장작 넣기"><b>🪵</b><span>장작 넣기</span></button>
       <button class="act" id="btnWorry" type="button" aria-label="지금 고민을 적어 불에 던집니다"><b>🔥</b><span>고민 태우기</span></button>
       <button class="act" id="btnTimer" type="button" aria-expanded="false" aria-controls="timerPanel"><b>⏱️</b><span>타이머</span></button>
@@ -574,7 +576,8 @@ function byId(id){ return document.getElementById(id); }
 /* ------------------------------ 저장 ------------------------------ */
 var KEYS = {
   mode:'cf_mode', fire:'cf_vol_fire', wind:'cf_vol_wind',
-  cricket:'cf_vol_cricket', logs:'cf_logs_burned', worries:'cf_worries_burned'
+  cricket:'cf_vol_cricket', logs:'cf_logs_burned', worries:'cf_worries_burned',
+  manual:'cf_fire_manual'
 };
 function lsGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
 function lsSet(k, v){ try { window.localStorage.setItem(k, String(v)); } catch(e){} }
@@ -586,6 +589,7 @@ var state = {
   vol: { fire: 70, wind: 32, cricket: 40 },
   logs: 0,
   worries: 0,
+  manualFire: null,          /* null = 시간대를 따름 · true = 불 켜 둠 · false = 불 꺼 둠 */
   muted: false,
   audio: false,
   zen: false
@@ -849,9 +853,70 @@ function applyScene(){
   targetPal = pal;
 
   vis.t.day = dayF;
-  vis.t.fire = (kind === 'rain') ? 0 : (1 - dayF);   /* 비가 오면 장작에 불이 붙지 않는다 */
+  vis.t.fire = fireTarget(dayF, kind);   /* 수동 점화/소등이 있으면 그것이, 없으면 시간대가 정한다 · 비가 오면 꺼진다 */
   vis.t.rain = kind === 'rain' ? 1 : 0;
   vis.t.snow = kind === 'snow' ? 1 : 0;
+  updateFireButton();
+}
+
+/* =====================================================================
+   모닥불 켜기 · 끄기 — 낮에도 밤에도 손으로 피우고 끈다
+   state.manualFire : null = 시간대를 따름(낮엔 연기만·밤엔 불꽃)
+                      true = 켜 둠     false = 꺼 둠
+   비가 오는 동안은 어느 쪽이든 꺼진다. 비가 그치거나 낮/밤을 바꾸면
+   수동 상태가 그대로 이어지고, 한 번도 손대지 않았으면 시간대를 따른다.
+   ===================================================================== */
+function fireTarget(dayF, kind){
+  if(kind === 'rain') return 0;          /* 비 오면 기본은 꺼진 상태 */
+  if(state.manualFire === true) return 1;
+  if(state.manualFire === false) return 0;
+  return 1 - dayF;
+}
+function fireLitNow(){ return vis.t.fire > 0.5; }
+function rainBlocking(){ return scene.kind === 'rain' || rainAmount() > 0.5; }
+function saveManualFire(){
+  lsSet(KEYS.manual, state.manualFire === null ? 'auto' : (state.manualFire ? 'on' : 'off'));
+}
+function updateFireButton(){
+  var b = byId('btnFire');
+  if(!b) return;
+  var lit = fireLitNow(), wet = rainBlocking();
+  var bb = b.querySelector('b'), sp = b.querySelector('span');
+  b.classList.toggle('on', lit && !wet);
+  b.classList.toggle('wet', wet);
+  b.setAttribute('aria-pressed', lit ? 'true' : 'false');
+  if(wet){
+    bb.textContent = '💧'; sp.textContent = '비 · 불 없음';
+    b.setAttribute('aria-label', '비가 와서 모닥불을 피울 수 없습니다');
+  } else if(lit){
+    bb.textContent = '💨'; sp.textContent = '불 끄기';
+    b.setAttribute('aria-label', '모닥불 끄기');
+  } else {
+    bb.textContent = '🔥'; sp.textContent = '불 켜기';
+    b.setAttribute('aria-label', '모닥불 켜기');
+  }
+}
+function toggleFire(fromPit){
+  if(rainBlocking()){
+    toast('비가 와서 불을 피울 수 없어요 · 비가 그치면 다시 피울 수 있어요');
+    return;
+  }
+  if(fireLitNow()){
+    state.manualFire = false;
+    saveManualFire();
+    applyScene();
+    toast('불을 껐습니다 · 장작에서는 연기만 피어오릅니다');
+    return;
+  }
+  state.manualFire = true;
+  saveManualFire();
+  applyScene();
+  fire.boost = Math.min(2.2, fire.boost + 1.2);
+  spawnEmbers(34, { power: 1.15, up: 1.25 });
+  /* 불이 오를 때 타닥 소리가 따라붙는다 (소리를 켜 둔 경우) */
+  setTimeout(function(){ if(state.audio && !state.muted) crackleNow(1.15); }, 380);
+  toast(fromPit ? '화덕에 불을 피웠습니다 · 다시 톡 누르면 끌 수 있어요'
+                : '불을 피웠습니다 · 화덕을 톡 누르면 다시 끌 수 있어요');
 }
 
 function updateWxChip(){
@@ -1067,18 +1132,25 @@ function layout(){
 function raccoonLayout(){
   var wide = W >= 900;
   var h = clamp(104 * (G.racS || 0.72), 52, 132);
-  var xMax = wide ? W - 410 : W - Math.max(46, h * 0.56);
-  /* 화덕은 몸으로 가로지르지 못하게 — 불꽃·돌 둘레 밖에서만 움직인다 */
-  var pitGuard = Math.max(58, G.pitRx * 1.18);
-  var xMin = G.fireX + pitGuard;
-  if(xMin > xMax - 70) xMin = Math.max(0, xMax - 70);
+  var ST = Math.sin(15 * Math.PI / 180);
+  /* 캠핑장 땅 전체를 쓴다 — 화면 좌우는 몸 폭만큼만 남긴다 (도크·가로 모드도 같다) */
+  var side = Math.max(24, h * 0.44);
+  var xMin = side, xMax = W - side;
+  /* 앞뒤 깊이: 텐트 앞 땅 ~ 화면 앞쪽 공터 */
+  var backY = G.tentY - Math.max(6, G.tentH * 0.16);
+  var frontY = G.fireY + Math.max(34, G.pitRy * 1.9);
+  /* 화덕은 몸으로 가로지르지 못하게 — 발자국 모양(가로로 넓고 앞뒤로 얇은 타원)만큼만 막는다.
+     타원 뒤쪽(텐트와 화덕 사이)·앞쪽 공터로는 빙 돌아갈 수 있다. */
+  var pitR = Math.max(52, G.pitRx * 1.42);
+  var pitRY = Math.max(15, G.pitRx * 0.32);
   return {
     W: W, H: H, racY: G.racY,
     heightPx: h,
     xMin: xMin, xMax: xMax,
-    zMin: -12, zMax: 34,
+    zMin: (backY - G.racY) / ST, zMax: (frontY - G.racY) / ST,
+    pitX: G.fireX, pitY: G.fireY, pitR: pitR, pitRY: pitRY,
     homeX: clamp(G.racX - h * 0.12, xMin, xMax),
-    warmX: clamp(G.fireX + Math.max(pitGuard + 8, G.pitRx * 1.42), xMin, xMax),
+    warmX: clamp(G.fireX + Math.max(pitR + 10, G.pitRx * 1.42), xMin, xMax),
     fireX: G.fireX, fireY: G.fireY, fireH: G.fireH,
     wide: wide
   };
@@ -3363,8 +3435,8 @@ function setMode(id){
   if(changed && id === 'rain' && !state.audio) startAudio();
   if(!changed) return;
   if(id === 'live') toast('실시간으로 돌아갔습니다');
-  else if(id === 'day') toast('낮의 숲 — 화덕은 연기만 피워요');
-  else if(id === 'night') toast('밤의 숲 — 모닥불에 불이 붙었습니다');
+  else if(id === 'day') toast(state.manualFire === true ? '낮의 숲 — 켜 둔 불이 그대로 타고 있어요' : '낮의 숲 — 화덕은 연기만 피워요 · 화덕을 톡 누르면 불이 붙어요');
+  else if(id === 'night') toast(state.manualFire === false ? '밤의 숲 — 불은 꺼 두었어요 · 화덕을 톡 누르면 다시 붙어요' : '밤의 숲 — 모닥불에 불이 붙었습니다');
   else if(id === 'rain') toast('비 오는 숲 · 모닥불은 꺼지고 라쿤은 텐트로 들어갔어요');
   else if(id === 'snow') toast('눈 내리는 숲 · 가만히 보고 있으면 좋아요');
 }
@@ -3378,7 +3450,7 @@ function updateIntro(){
     sub.innerHTML = '이어폰을 끼고 불을 피워 보세요.<br>장작 타는 소리와 밤바람, 풀벌레가 함께 앉아 있습니다.';
     btn.textContent = '🎧 불 피우기';
   } else {
-    sub.innerHTML = '지금은 낮, 화덕은 조용히 연기만 피웁니다.<br>해가 지면 장작에 다시 불이 붙습니다.';
+    sub.innerHTML = '지금은 낮, 화덕은 조용히 연기만 피웁니다.<br>화덕을 톡 누르면 낮에도 불을 피울 수 있어요.';
     btn.textContent = '🎧 숲 소리 듣기';
   }
 }
@@ -3501,7 +3573,7 @@ function addLog(fromTap){
     if(rainAmount() > TENT_SLEEP_AT){
       if(Math.random() < 0.7) toast(pick(['비가 와서 불을 피울 수 없어요 · 장작만 쌓아 둡니다', '젖은 장작은 잘 타지 않아요 · 비가 그치면 피워요']));
     } else if(Math.random() < 0.6){
-      toast(pick(['낮에는 불이 꺼져 있어요 · 해가 지면 다시 붙습니다', '장작만 쌓아 둡니다 · 저녁에 피워요']));
+      toast(pick(['불이 꺼져 있어요 · 화덕을 톡 누르면 불이 붙습니다', '장작만 쌓아 둡니다 · 화덕을 톡 눌러 불을 피워 보세요']));
     }
   } else if(Math.random() < 0.45){
     toast(pick(['장작 하나가 불 속으로 들어갔습니다', '불이 조금 더 커졌습니다', '타닥, 소리가 좋습니다']));
@@ -3655,8 +3727,10 @@ function wireKeys(){
   }
   window.addEventListener('keydown', function(ev){
     var tag = (ev.target && ev.target.tagName) || '';
-    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
     var k = (ev.key || '').toLowerCase();
+    /* 버튼에 촿점이 있어도 WASD 는 라쿤을 움직인다 (Space·Enter 는 버튼 몫) */
+    if(tag === 'BUTTON' && (k === ' ' || k === 'spacebar' || k === 'enter')) return;
     if(k === ' ' || k === 'spacebar'){ ev.preventDefault(); if(!down[' ']) { down[' '] = 1; raccoonCmd('jump'); } return; }
     if(down[k]){ calc(); return; }
     down[k] = 1;
@@ -3849,6 +3923,9 @@ function loadState(){
   if(l !== null) state.logs = Math.max(0, l);
   var w = lsNum(KEYS.worries);
   if(w !== null) state.worries = Math.max(0, w);
+  var mf = lsGet(KEYS.manual);
+  if(mf === 'on') state.manualFire = true;
+  else if(mf === 'off') state.manualFire = false;
 }
 
 function hideIntro(){
@@ -3860,6 +3937,7 @@ function hideIntro(){
 }
 
 function wire(){
+  byId('btnFire').addEventListener('click', function(){ toggleFire(false); });
   byId('btnLog').addEventListener('click', function(){ addLog(false); });
   byId('btnWorry').addEventListener('click', openWorry);
   byId('worryClose').addEventListener('click', closeWorry);
@@ -3915,11 +3993,11 @@ function wire(){
     if(vis.fire > 0.15){
       fire.boost = Math.min(2.0, fire.boost + 1.4);
       spawnEmbers(40, { power: 1.2, up: 1.2 });
-      setTimeout(function(){ toast('불을 톡 누르면 장작이 들어갑니다'); }, 700);
+      setTimeout(function(){ toast('화덕을 톡 누르면 불을 끌 수 있어요'); }, 700);
     } else if(rainAmount() > TENT_SLEEP_AT){
       setTimeout(function(){ toast('비가 와서 모닥불은 꺼 두었어요 · 라쿤은 텐트에서 자고 있습니다'); }, 700);
     } else {
-      setTimeout(function(){ toast('낮에는 연기만 피워 둡니다 · 해가 지면 불이 붙어요'); }, 700);
+      setTimeout(function(){ toast('지금은 불이 꺼져 있어요 · 화덕을 톡 누르면 불을 피울 수 있어요'); }, 700);
     }
   });
   byId('introQuiet').addEventListener('click', hideIntro);
@@ -3936,9 +4014,9 @@ function wire(){
     } else if(rs && racHit(x, y)){
       pokeRaccoon(); return;
     }
-    var dx = (x - G.fireX) / (G.pitRx * 1.85);
-    var dy = (y - (G.fireY - G.fireH * 0.28)) / (G.pitRx * 1.65);
-    if(dx * dx + dy * dy <= 1) addLog(true);
+    var dx = (x - G.fireX) / (G.pitRx * 2.15);
+    var dy = (y - (G.fireY - G.fireH * 0.28)) / (G.pitRx * 1.95);
+    if(dx * dx + dy * dy <= 1) toggleFire(true);
   });
 
   var resizeTimer = null;
@@ -3969,6 +4047,25 @@ function wire(){
     else resumeLoops();
   });
 }
+
+/* 검증용 — 화면의 실제 상태를 읽기만 하는 훅 */
+window.CampfireScene = {
+  debug: function(){
+    var b = byId('btnFire');
+    return {
+      mode: state.mode, manual: state.manualFire, kind: scene.kind,
+      dayF: +scene.dayF.toFixed(2), fireT: +vis.t.fire.toFixed(2), fire: +vis.fire.toFixed(2),
+      rain: +vis.rain.toFixed(2), snow: +vis.snow.toFixed(2),
+      fireX: Math.round(G.fireX || 0), fireY: Math.round(G.fireY || 0),
+      pitRx: Math.round(G.pitRx || 0), fireH: Math.round(G.fireH || 0),
+      logs: state.logs, worries: state.worries,
+      audio: state.audio, muted: state.muted,
+      embers: fire.embers.length, smoke: (G.smoke || []).length,
+      btn: b ? (b.className + '|' + b.textContent) : '',
+      introHidden: byId('intro') ? byId('intro').hidden : null
+    };
+  }
+};
 
 function init(){
   loadState();
@@ -4156,8 +4253,39 @@ function applyLayout(){
   /* 화덕 불빛은 2D 그림의 화덕 자리 그대로 (조금 뒤·불꽃 높이) */
   fireLight.position.set(wx(L.fireX), (L.fireH * 0.34) / CT, (L.fireY - L.racY) / ST);
   if(!S.placed){ S.x = wx(L.homeX); S.placed = true; }
-  S.x = clamp(S.x, wx(L.xMin), wx(L.xMax));
-  S.z = clamp(S.z, L.zMin, L.zMax);
+  var c0 = confine(S.x, S.z);
+  S.x = c0.x; S.z = c0.z;
+}
+
+/* 땅 안으로 다듬기 — 좌우 여백·앞뒤 깊이 안에서만, 화덕 둘레는 원형으로 비켜 간다 */
+function confine(x, z){
+  var xMin = wx(L.xMin), xMax = wx(L.xMax);
+  var zMin = L.zMin, zMax = L.zMax;
+  x = clamp(x, xMin, xMax);
+  z = clamp(z, zMin, zMax);
+  var rx = L.pitR || 0, ry = L.pitRY || 0;
+  if(rx > 0 && ry > 0){
+    var cx = wx(L.pitX), cz = (L.pitY - L.racY) / ST;
+    var u = (x - cx) / rx, v = ((z - cz) * ST) / ry;
+    var d = Math.sqrt(u * u + v * v);
+    if(d < 1){
+      if(d < 0.0001){ u = 1; v = 0; d = 1; }
+      u /= d; v /= d;
+      x = clamp(cx + u * rx, xMin, xMax);
+      z = clamp(cz + (v * ry) / ST, zMin, zMax);
+      /* 경계에서 잘렸으면 같은 깊이에서 타원 바깥 x 로 밀어낸다 */
+      var v2 = ((z - cz) * ST) / ry;
+      var u2 = (x - cx) / rx;
+      if(u2 * u2 + v2 * v2 < 1){
+        var k = 1 - v2 * v2;
+        if(k > 0){
+          var w = Math.sqrt(k) * rx;
+          x = clamp(x < cx ? cx - w : cx + w, xMin, xMax);
+        }
+      }
+    }
+  }
+  return { x: x, z: z };
 }
 
 /* 월드 → 화면 (말풍선·z 표시용) */
@@ -4277,9 +4405,40 @@ function setHidden(h){
 }
 
 /* ------------------------------ 이동 ------------------------------ */
+function insidePit(x, z){
+  var rx = L.pitR || 0, ry = L.pitRY || 0;
+  if(!(rx > 0 && ry > 0)) return false;
+  var cx = wx(L.pitX), cz = (L.pitY - L.racY) / ST;
+  var u = (x - cx) / rx, v = ((z - cz) * ST) / ry;
+  return (u * u + v * v) < 1;
+}
+
 function step(dx, dz, speed, dt){
-  S.x = clamp(S.x + dx * speed * dt, wx(L.xMin), wx(L.xMax));
-  S.z = clamp(S.z + dz * speed * dt, L.zMin, L.zMax);
+  var len = speed * dt;
+  var nx = S.x + dx * len, nz = S.z + dz * len;
+  if(!insidePit(nx, nz)){
+    var c = confine(nx, nz);
+    S.x = c.x; S.z = c.z;
+    return;
+  }
+  /* 화덕 발자국에 막히면 그 가장자리를 따라 미끄러진다 */
+  var rx = L.pitR || 0, ry = L.pitRY || 0;
+  var cx = wx(L.pitX), cz = (L.pitY - L.racY) / ST;
+  var u = (S.x - cx) / rx, v = ((S.z - cz) * ST) / ry;
+  var n = Math.sqrt(u * u + v * v) || 1;
+  u /= n; v /= n;
+  var tx = -v * rx, tz = (u * ry) / ST;          /* 가장자리 접선 (월드) */
+  var tm = Math.sqrt(tx * tx + tz * tz) || 1;
+  tx /= tm; tz /= tm;
+  var proj = dx * tx + dz * tz;
+  if(Math.abs(proj) > 0.15){
+    var s = proj > 0 ? 1 : -1;
+    var c2 = confine(S.x + tx * s * len * Math.abs(proj), S.z + tz * s * len * Math.abs(proj));
+    S.x = c2.x; S.z = c2.z;
+  } else {
+    var c3 = confine(S.x, S.z);           /* 정면으로 막히면 그 자리에 멈춘다 */
+    S.x = c3.x; S.z = c3.z;
+  }
 }
 
 function playWalk(m, dt){
@@ -4432,12 +4591,18 @@ function render(dt){
   holder.position.set(S.x, 0, S.z);
   holder.rotation.y = S.rot;
   var breathe = 1 + 0.008 * Math.sin(T * 1.9);
-  holder.scale.set(1, breathe, 1);
+  /* 뒤로 갈수록(음수 z) 조금 작게 — 평면 카메라에서도 깊이가 읽힌다 */
+  var ds = clamp(1 + S.z * 0.0006, 0.86, 1.10);
+  holder.scale.set(ds, breathe * ds, ds);
 
   var flat = (S.mode === 'prone' || S.mode === 'crawl');
   var hpx = L ? L.heightPx : 70;
   ao.position.set(S.x, 0.5, S.z);
-  ao.scale.set(hpx * (flat ? 1.15 : 0.92), hpx * (flat ? 0.55 : 0.42), 1);
+  ao.scale.set(hpx * ds * (flat ? 1.15 : 0.92), hpx * ds * (flat ? 0.55 : 0.42), 1);
+
+  /* 해 그림자는 라쿤을 따라간다 (땅 끝까지 가도 그림자가 남는다) */
+  key.position.set(S.x - 110, 300, 210);
+  key.target.position.set(S.x, 0, Math.min(0, S.z));
 
   /* zzz — 오래 앉아 있으면 졸기 시작 */
   if(!S.hidden && S.mode === 'seated' && S.idleT > 22){
@@ -4530,6 +4695,9 @@ api.debug = function(){
   return { state: S.mode, clip: api.clip, x: +S.x.toFixed(1), z: +S.z.toFixed(1), rot: +S.rot.toFixed(2),
            scale: +modelScale.toFixed(1), W: W, H: H, racY: L ? +L.racY.toFixed(0) : 0,
            xMin: L ? +L.xMin.toFixed(0) : 0, xMax: L ? +L.xMax.toFixed(0) : 0,
+           zMin: L ? +L.zMin.toFixed(0) : 0, zMax: L ? +L.zMax.toFixed(0) : 0,
+           pit: L ? +L.pitR.toFixed(0) : 0, pitry: L ? +L.pitRY.toFixed(0) : 0,
+           sx: +(W / 2 + S.x).toFixed(0), sy: L ? +(L.racY + S.z * ST).toFixed(0) : 0,
            home: L ? +L.homeX.toFixed(0) : 0, warm: L ? +L.warmX.toFixed(0) : 0,
            frames: frames, T: +T.toFixed(2), anim: cur ? +cur.time.toFixed(2) : -1, hidden: S.hidden, task: S.task,
            bubbles: bubbles.length, ready: api.ready,
