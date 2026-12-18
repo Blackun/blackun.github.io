@@ -426,6 +426,84 @@ body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
   .racmenu button{width:48px;padding:5px 2px 4px}
   .racmenu b{font-size:14px}
 }
+/* ---------------- 텐트 근처에 가면 뜨는 「텐트 들어가기」 ---------------- */
+.tentgo{
+  position:fixed;left:0;top:0;z-index:8;display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px 8px 11px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(62,39,24,.93),rgba(28,17,11,.95));
+  border:1px solid rgba(255,192,132,.36);
+  color:#FFEFD9;font-family:var(--display);font-size:13.5px;letter-spacing:.01em;white-space:nowrap;
+  box-shadow:0 14px 28px -16px rgba(0,0,0,.95), 0 1px 0 rgba(255,214,168,.10) inset;
+  opacity:0;transform:translate(-50%,8px) scale(.94);pointer-events:none;
+  transition:opacity .24s ease, transform .3s cubic-bezier(.2,.9,.3,1.25);
+}
+.tentgo b{font-size:15px;line-height:1;margin-top:-1px}
+.tentgo em{font-style:normal;font-family:var(--num);font-size:10px;letter-spacing:.09em;color:#E7B98A;opacity:.9}
+.tentgo.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.tentgo:active{transform:translate(-50%,1px) scale(.97)}
+body.zen .tentgo{opacity:0!important;pointer-events:none!important}
+
+/* ---------------- 텐트 안 (옷장) ---------------- */
+#tentRoom{position:fixed;inset:0;z-index:2;display:block;touch-action:none;background:#140c07}
+#tentRoom canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tentRoom .lanternGlow{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(78% 54% at 22% 20%, rgba(255,201,128,.26), rgba(255,150,70,0) 66%);
+  animation:lanternPulse 5.6s ease-in-out infinite;
+}
+@keyframes lanternPulse{0%,100%{opacity:.66}48%{opacity:1}}
+body.tent #gl{z-index:3}
+body.tent .topbar,body.tent .dock,body.tent .timer-float,body.tent .racmenu,
+body.tent .brand,body.tent .tentgo{opacity:0!important;pointer-events:none!important}
+body.tent .vignette{opacity:0}
+
+#tentUI{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#tentUI .rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:calc(14px + env(safe-area-inset-top)) 14px 0;pointer-events:auto}
+#tentUI .rtitle{display:grid;gap:2px}
+#tentUI .rtitle .eb{font-family:var(--num);font-size:10px;letter-spacing:.16em;color:#D8A472;opacity:.9}
+#tentUI .rtitle h2{font-family:var(--display);font-size:19px;font-weight:400;letter-spacing:.01em;
+  color:#FFEFD9;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#tentUI .rtitle p{font-size:11.5px;color:#D9BFA2;opacity:.85}
+.rclose{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:9px 13px;border-radius:999px;
+  background:rgba(30,19,12,.82);border:1px solid rgba(255,192,132,.34);color:#FFE8CC;
+  font-family:var(--display);font-size:13px;box-shadow:0 10px 22px -14px rgba(0,0,0,.9)}
+.rclose:active{transform:scale(.97)}
+
+#tentUI .rbot{display:grid;gap:8px;pointer-events:none;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.rhint{justify-self:center;font-size:11px;color:#E6C7A6;opacity:.7;letter-spacing:.01em}
+.ritems{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 6px;pointer-events:auto;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ritems::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 auto;width:74px;padding:9px 5px 8px;border-radius:15px;text-align:center;
+  background:linear-gradient(180deg,rgba(48,31,20,.80),rgba(24,15,10,.86));
+  border:1px solid rgba(255,190,132,.20);color:#F3DFC8;
+  box-shadow:0 12px 24px -18px rgba(0,0,0,.9);transition:transform .16s ease,border-color .2s,background .2s}
+.rcard .e{display:block;font-size:19px;line-height:1.15}
+.rcard .n{display:block;margin-top:3px;font-family:var(--display);font-size:10.5px;line-height:1.2;letter-spacing:.01em}
+.rcard:active{transform:scale(.95)}
+.rcard.on{border-color:rgba(255,196,132,.78);background:linear-gradient(180deg,rgba(96,58,30,.92),rgba(46,27,15,.94));
+  box-shadow:0 0 0 1px rgba(255,196,132,.28), 0 14px 26px -16px rgba(255,150,60,.5)}
+.rcard.on .n{color:#FFE4C0}
+
+#tentFade{position:fixed;inset:0;z-index:11;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 30% 46%, #4c2b15 0%, #1b0f08 62%, #0a0603 100%);
+  transition:opacity .36s ease}
+#tentFade.on{opacity:1}
+@media (max-height:520px){
+  #tentUI .rtitle p{display:none}
+  .rhint{display:none}
+  .rcard{width:64px;padding:6px 4px}
+  .rcard .e{font-size:16px}
+}
+
+@media (min-width:900px){
+  .ritems{justify-content:center}
+  .rcard{width:86px;padding:10px 6px 9px}
+  .rcard .e{font-size:21px}
+  .rcard .n{font-size:11.5px}
+}
+
 @media (prefers-reduced-motion:reduce){
   .chip.pulse{animation:none}
   .intro-fire::after{animation:none}
@@ -553,9 +631,37 @@ body.zen .dock,body.zen .timer-float{transform:translateY(6px)}
     <p class="intro-sub" id="introSub">이어폰을 끼고 불을 피워 보세요.<br>장작 타는 소리와 밤바람, 풀벌레가 함께 앉아 있습니다.</p>
     <button class="btn-go big" id="introStart" type="button">🎧 불 피우기</button>
     <button class="btn-quiet" id="introQuiet" type="button">소리 없이 둘러보기</button>
-    <p class="intro-hint">라쿤을 위로 쓸면 일어서기 · 아래로 쓸면 앉기<br>화덕을 톡 누르면 불 켜기 / 끄기<br>장작더미를 톡 누르면 장작 넣기</p>
+    <p class="intro-hint">라쿤을 위로 쓸면 일어서기 · 아래로 쓸면 앉기<br>화덕을 톡 누르면 불 켜기 / 끄기<br>장작더미를 톡 누르면 장작 넣기<br>텐트를 톡 누르거나 텐트 앞에서 버튼을 누르면 안에서 옷 갈아입기</p>
   </div>
 </div>
+
+<!-- 라쿤이 텐트 근처로 가면 뜨는 「텐트 들어가기」 -->
+<button class="tentgo" id="tentGo" type="button" aria-label="텐트 안으로 들어가 옷 갈아입기">
+  <b aria-hidden="true">⛺</b><span>텐트 들어가기</span>
+</button>
+
+<!-- 텐트 안 · 옷장 (배경은 그림, 라쿤은 그 위 WebGL, UI 는 가장 위) -->
+<div id="tentRoom" hidden aria-hidden="true">
+  <canvas id="roomArt"></canvas>
+  <div class="lanternGlow"></div>
+</div>
+<div id="tentUI" hidden>
+  <div class="rhead">
+    <div class="rtitle">
+      <span class="eb">TENT · WARDROBE</span>
+      <h2>텐트 안 옷장</h2>
+      <p>라쿤을 끌어 돌려 보고, 마음에 드는 복장을 눌러 보세요</p>
+    </div>
+    <button class="rclose" id="tentExit" type="button" aria-label="텐트에서 나가기">
+      <span aria-hidden="true">⛺</span><span>텐트 나가기</span>
+    </button>
+  </div>
+  <div class="rbot">
+    <div class="rhint" id="roomHint">끌어서 돌려 보세요 · 고른 옷은 다음에도 그대로 입고 있어요</div>
+    <div class="ritems" id="outfitList" role="radiogroup" aria-label="복장 고르기"></div>
+  </div>
+</div>
+<div id="tentFade"></div>
 
 <script>
 (function(){
@@ -596,7 +702,8 @@ var state = {
   manualFire: null,          /* null = 시간대를 따름 · true = 불 켜 둠 · false = 불 꺼 둠 */
   muted: false,
   audio: false,
-  zen: false
+  zen: false,
+  tent: false              /* 텐트 안 옷장을 보고 있는 중 */
 };
 
 /* 지금 화면에 반영되는 값 — 0 이면 아님, 1 이면 그러함 */
@@ -1157,6 +1264,7 @@ function raccoonLayout(){
     homeX: clamp(G.racX - h * 0.12, xMin, xMax),
     warmX: clamp(G.fireX + Math.max(pitR + 10, G.pitRx * 1.42), xMin, xMax),
     fireX: G.fireX, fireY: G.fireY, fireH: G.fireH,
+    tentX: G.tentX, tentY: G.tentY, tentH: G.tentH,
     wide: wide
   };
 }
@@ -2923,6 +3031,22 @@ function tentHit(px, py){
   return true;
 }
 
+/* 맑을 때 텐트 몸체 — 톡 누르면 안으로 들어가 옷을 갈아입는다.
+   라쿤 → 장작더미 → 화덕 다음 순서로 본다. */
+function tentBodyHit(px, py){
+  if(!G.tentW) return false;
+  var cx = G.tentX, by = G.tentY, hh = G.tentH, ww = G.tentW;
+  var l = cx - ww * 0.58, r = cx + ww * 0.56;
+  if(px < l || px > r) return false;
+  var top = by - hh * 1.04, bot = by + hh * 0.03;
+  if(py < top || py > bot) return false;
+  /* 삼각형 천막 안쪽만 (지붕 아래 모서리는 빼고) */
+  var t = (py - top) / Math.max(1, bot - top);
+  var half = ww * 0.57 * t;
+  if(Math.abs(px - cx) > half + ww * 0.02){ return false; }
+  return true;
+}
+
 /* 화덕 오른쪽 장작더미 — 그려지는 자리(drawFirePit)와 같은 좌표로 판정한다.
    화덕 탭 영역(넓은 타원) 안에 들어가므로 화덕보다 먼저 확인해야 한다. */
 function woodPileGeom(){
@@ -2938,6 +3062,13 @@ function woodPileHit(px, py){
   if(!G.pitRx) return false;
   var g = woodPileGeom();
   return px > g.x - g.hw && px < g.x + g.hw && py > g.y - g.hh && py < g.y + g.hh;
+}
+/* 화덕이 실제로 그려진 자리(돌·잿더미) — 텐트 탭과 겹칠 때 화덕을 먼저 본다 */
+function pitRingHit(px, py){
+  if(!G.pitRx) return false;
+  var dx = (px - G.fireX) / (G.pitRx * 1.32);
+  var dy = (py - (G.fireY + G.pitRy * 0.10)) / Math.max(14, G.pitRx * 0.62);
+  return dx * dx + dy * dy <= 1;
 }
 function tapWoodPile(){
   addLog(true);
@@ -3947,6 +4078,7 @@ function frame(now){
   stepWorryFly(dt);
   stepLogs(dt);
   toastTick(dt);
+  updateTentBtn();
 
   var fr = clamp(vis.fire, 0, 1);
   var L = clamp(fireLevel(t), 0.4, 2.0);
@@ -4000,6 +4132,8 @@ function resize(){
   blobCache.clear();
   flyingLogs.length = 0;
   layout();
+  if(state.tent) layoutRoom(true);
+  else placeTentBtn();
 }
 function makeGrain(){
   try{
@@ -4133,7 +4267,7 @@ function wire(){
     closeWxMenu();
   });
   window.addEventListener('keydown', function(ev){
-    if(ev.key === 'Escape'){ closeWxMenu(); closeRacMenu(); }
+    if(ev.key === 'Escape'){ closeWxMenu(); closeRacMenu(); if(state.tent) exitTent(); }
   });
   var bTimer = byId('btnTimer');
   var timerPanel = byId('timerPanel');
@@ -4200,7 +4334,10 @@ function wire(){
     if(woodPileHit(x, y)){ tapWoodPile(); return; }   /* 화덕 타원보다 먼저 — 장작더미 */
     var dx = (x - G.fireX) / (G.pitRx * 2.15);
     var dy = (y - (G.fireY - G.fireH * 0.28)) / (G.pitRx * 1.95);
-    if(dx * dx + dy * dy <= 1) toggleFire(true);
+    var inPit = (dx * dx + dy * dy) <= 1;
+    /* 텐트 천 안쪽을 눌렀고 화덕 그림 위가 아니면 텐트 — 화덕의 넓은 탭 영역이 텐트를 삼키지 않게 */
+    if(tentBodyHit(x, y) && !pitRingHit(x, y)){ enterTent(); return; }
+    if(inPit){ toggleFire(true); return; }
   });
   window.addEventListener('pointermove', function(ev){
     if(swipe.id === null || ev.pointerId !== swipe.id) return;
@@ -4249,6 +4386,484 @@ function wire(){
   });
 }
 
+/* =====================================================================
+   텐트 안 · 옷장
+   · 라쿤이 텐트 근처로 가면 「텐트 들어가기」 버튼이 뜬다
+   · 텐트를 톡 누르거나 버튼을 누르면 안으로 들어가 옷을 갈아입는다
+   ===================================================================== */
+var tentSys = {
+  near: false, busy: false, drag: null,
+  stage: { baseY: 0, height: 0 }, artSig: ''
+};
+
+function tentNearNow(){
+  var R = window.Raccoon3D;
+  if(!R || R.failed || !R.ready || R.hidden || R.room) return false;
+  if(!G.tentW) return false;
+  if(rainAmount() >= TENT_SLEEP_AT) return false;
+  var b = (R.screenBox ? R.screenBox() : null);
+  if(!b) return false;
+  var cx = (b.left + b.right) / 2, cy = b.bottom;
+  /* 라쿤 몸폭과 텐트 폭을 빼고 남는 거리가 한 걸음 안쪽이면 「근처」 */
+  var halfTent = G.tentW * 0.56;
+  var halfRac = Math.max(10, (b.right - b.left) / 2);
+  var ex = Math.max(0, Math.abs(cx - G.tentX) - halfTent - halfRac * 0.45);
+  var ey = Math.max(0, Math.abs(cy - (G.tentY - G.tentH * 0.16)) - G.tentH * 0.30);
+  return ex <= Math.max(34, G.tentW * 0.30) && ey <= Math.max(28, G.tentH * 0.36);
+}
+
+function placeTentBtn(){
+  var el = byId('tentGo');
+  if(!el || !G.tentW) return;
+  var x = clamp(G.tentX, 84, W - 84);
+  var y = Math.max(70, G.tentY - G.tentH - 68);
+  el.style.left = Math.round(x) + 'px';
+  el.style.top = Math.round(y) + 'px';
+}
+
+function updateTentBtn(){
+  var el = byId('tentGo');
+  if(!el) return;
+  var show = !state.zen && !state.tent && !tentSys.busy && tentNearNow();
+  if(show !== tentSys.near){
+    tentSys.near = show;
+    el.classList.toggle('show', show);
+    el.tabIndex = show ? 0 : -1;
+    if(show) placeTentBtn();
+  } else if(show){
+    placeTentBtn();
+  }
+}
+
+/* ---------------- 텐트 안 그림 ---------------- */
+function roomStage(){
+  var wide = W >= 900;
+  var short = H <= 520;
+  var baseY = Math.round(H * (short ? 0.68 : (wide ? 0.72 : 0.695)));
+  var hh = short ? Math.min(H * 0.52, W * 0.34)
+           : (wide ? Math.min(H * 0.58, W * 0.34) : Math.min(H * 0.44, W * 0.88));
+  return { baseY: baseY, height: Math.round(hh) };
+}
+
+function layoutRoom(force){
+  var st = roomStage();
+  tentSys.stage = st;
+  var sig = W + 'x' + H + ':' + st.baseY + ':' + st.height;
+  if(!force && sig === tentSys.artSig) return;
+  tentSys.artSig = sig;
+  buildRoomArt();
+  var R = window.Raccoon3D;
+  if(R && R.room && R.setRoomStage) R.setRoomStage(st.baseY, st.height);
+}
+
+function buildRoomArt(){
+  var c = byId('roomArt');
+  if(!c) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(H * dpr);
+  c.style.width = W + 'px';
+  c.style.height = H + 'px';
+  var g = c.getContext('2d');
+  if(!g) return;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawRoomArt(g, W, H, tentSys.stage);
+}
+
+function drawRoomArt(g, w, h, st){
+  function rr(x, y, ww, hh, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + ww - r, y);
+    g.quadraticCurveTo(x + ww, y, x + ww, y + r);
+    g.lineTo(x + ww, y + hh - r);
+    g.quadraticCurveTo(x + ww, y + hh, x + ww - r, y + hh);
+    g.lineTo(x + r, y + hh);
+    g.quadraticCurveTo(x, y + hh, x, y + hh - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+  var baseY = st.baseY, sh = st.height;
+  var fy = Math.round(baseY - sh * 0.10);                       /* 천막 벽과 바닥이 만나는 선 */
+  var apexY = Math.round(Math.max(h * 0.10, fy - Math.max(sh * 1.05, h * 0.40)));
+  var ax = w * 0.5;
+  var i, t;
+
+  /* 1. 천 기본 — 따뜻한 갈색 실내 */
+  var g0 = g.createLinearGradient(0, 0, 0, h);
+  g0.addColorStop(0, '#140c07');
+  g0.addColorStop(0.30, '#241609');
+  g0.addColorStop(0.62, '#2c1b0e');
+  g0.addColorStop(1, '#0f0805');
+  g.fillStyle = g0;
+  g.fillRect(0, 0, w, h);
+
+  /* 2. 벽 천 — 능선을 사이에 두고 좌우 두 판, 불빛은 왼쪽 위에서 */
+  var wallL = g.createLinearGradient(0, apexY, ax, fy);
+  wallL.addColorStop(0, '#1b1007');
+  wallL.addColorStop(0.55, '#38210f');
+  wallL.addColorStop(1, '#5d3a1c');
+  g.beginPath();
+  g.moveTo(0, 0); g.lineTo(ax, apexY); g.lineTo(ax, fy); g.lineTo(0, fy); g.closePath();
+  g.fillStyle = wallL;
+  g.fill();
+
+  var wallR = g.createLinearGradient(w, apexY, ax, fy);
+  wallR.addColorStop(0, '#170e07');
+  wallR.addColorStop(0.55, '#2c1a0c');
+  wallR.addColorStop(1, '#4a2d16');
+  g.beginPath();
+  g.moveTo(w, 0); g.lineTo(ax, apexY); g.lineTo(ax, fy); g.lineTo(w, fy); g.closePath();
+  g.fillStyle = wallR;
+  g.fill();
+
+  /* 3. 랜턴이 벽에 번지는 빛 */
+  var lw = w * 0.215, lh = h * 0.185;
+  var rgw = g.createRadialGradient(lw, lh, Math.min(w, h) * 0.02, lw, lh, Math.max(w, h) * 0.72);
+  rgw.addColorStop(0, 'rgba(255,198,124,0.30)');
+  rgw.addColorStop(0.36, 'rgba(255,168,92,0.12)');
+  rgw.addColorStop(1, 'rgba(255,150,70,0)');
+  g.fillStyle = rgw;
+  g.fillRect(0, 0, w, fy + 4);
+
+  /* 4. 천 주름 — 능선에서 옆으로 흐르는 결 */
+  g.save();
+  g.globalCompositeOperation = 'overlay';
+  for(i = 1; i <= 6; i++){
+    t = i / 7;
+    g.strokeStyle = 'rgba(0,0,0,0.30)';
+    g.lineWidth = 1.1;
+    g.beginPath();
+    g.moveTo(ax, apexY + (fy - apexY) * (0.10 + 0.10 * i));
+    g.quadraticCurveTo(ax - w * 0.26, fy - (fy - apexY) * (0.30 + 0.10 * i), 0, fy - (fy - apexY) * (0.15 + 0.13 * i));
+    g.stroke();
+    g.beginPath();
+    g.moveTo(ax, apexY + (fy - apexY) * (0.10 + 0.10 * i));
+    g.quadraticCurveTo(ax + w * 0.26, fy - (fy - apexY) * (0.30 + 0.10 * i), w, fy - (fy - apexY) * (0.15 + 0.13 * i));
+    g.stroke();
+  }
+  g.restore();
+
+  /* 5. 능선 기둥 */
+  var ridge = g.createLinearGradient(0, apexY, 0, fy);
+  ridge.addColorStop(0, 'rgba(255,214,168,0.16)');
+  ridge.addColorStop(1, 'rgba(255,214,168,0.05)');
+  g.fillStyle = ridge;
+  g.fillRect(ax - 1.2, apexY, 2.4, fy - apexY);
+  g.strokeStyle = 'rgba(0,0,0,0.30)';
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(ax - 2, apexY); g.lineTo(ax - 2, fy); g.stroke();
+
+  /* 6. 오른쪽 출입구 — 살짝 열린 문틈으로 밤 숲이 보인다 */
+  var dx0 = w * 0.765, dx1 = w * 0.972, dy0 = fy - sh * 0.015;
+  var dyTop = fy - (fy - apexY) * 0.32;
+  g.save();
+  g.beginPath();
+  g.moveTo(dx1, dy0);
+  g.lineTo(dx1, dyTop + (fy - apexY) * 0.10);
+  g.quadraticCurveTo(dx0 + (dx1 - dx0) * 0.25, dyTop - (fy - apexY) * 0.04, dx0, dy0 - (fy - apexY) * 0.16);
+  g.lineTo(dx0, dy0);
+  g.closePath();
+  var night = g.createLinearGradient(dx0, dy0, dx1, dyTop);
+  night.addColorStop(0, 'rgba(24,26,38,0.94)');
+  night.addColorStop(1, 'rgba(9,10,16,0.96)');
+  g.fillStyle = night;
+  g.fill();
+  g.clip();
+  for(i = 0; i < 9; i++){
+    var sxp = dx0 + (dx1 - dx0) * ((i * 37 % 100) / 100);
+    var syp = dyTop + (dy0 - dyTop) * ((i * 61 % 100) / 100);
+    var rr2 = Math.max(1.2, w * 0.004);
+    g.fillStyle = 'rgba(255,232,170,' + (0.22 + 0.45 * ((i * 29 % 100) / 100)).toFixed(2) + ')';
+    g.beginPath(); g.arc(sxp, syp, rr2, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+  /* 문단 — 살짝 접혀 내려온 천 */
+  g.strokeStyle = 'rgba(255,206,150,0.22)';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(dx0, dy0);
+  g.lineTo(dx0, dy0 - (fy - apexY) * 0.16);
+  g.stroke();
+  g.fillStyle = 'rgba(34,20,11,0.55)';
+  g.beginPath();
+  g.moveTo(dx0, dy0 - (fy - apexY) * 0.16);
+  g.quadraticCurveTo(dx0 + 6, dyTop - (fy - apexY) * 0.02, dx1, dyTop + (fy - apexY) * 0.10);
+  g.lineTo(dx1 + 4, dyTop + (fy - apexY) * 0.10);
+  g.quadraticCurveTo(dx0 + 12, dyTop, dx0 + 12, dy0 - (fy - apexY) * 0.16);
+  g.closePath();
+  g.fill();
+
+  /* 7. 천막 벽 아랫단 (바닥과 만나는 그림자) */
+  var sk = g.createLinearGradient(0, fy - sh * 0.10, 0, fy + 2);
+  sk.addColorStop(0, 'rgba(0,0,0,0)');
+  sk.addColorStop(1, 'rgba(0,0,0,0.55)');
+  g.fillStyle = sk;
+  g.fillRect(0, fy - sh * 0.10, w, sh * 0.10 + 2);
+
+  /* 8. 바닥 */
+  var fg = g.createLinearGradient(0, fy, 0, h);
+  fg.addColorStop(0, '#2f1d0e');
+  fg.addColorStop(0.26, '#1f1207');
+  fg.addColorStop(1, '#0e0704');
+  g.fillStyle = fg;
+  g.fillRect(0, fy + 1, w, h - fy);
+
+  /* 9. 깔개 — 라쿤 발밑 */
+  var rx = Math.min(w * 0.46, sh * 0.60);
+  var ry = Math.max(16, rx * 0.24);
+  var cx = w * 0.5, cy = baseY + sh * 0.055;
+  g.save();
+  g.beginPath();
+  g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  g.fillStyle = '#4a2116';
+  g.fill();
+  g.save();
+  g.clip();
+  for(i = 1; i <= 5; i++){
+    g.beginPath();
+    g.ellipse(cx, cy, rx * (i / 6), ry * (i / 6), 0, 0, Math.PI * 2);
+    g.strokeStyle = i % 2 ? 'rgba(214,150,96,0.34)' : 'rgba(255,220,176,0.16)';
+    g.lineWidth = Math.max(2, rx * 0.018);
+    g.stroke();
+  }
+  var gsh = g.createRadialGradient(cx, cy, 1, cx, cy, rx);
+  gsh.addColorStop(0, 'rgba(255,178,110,0.22)');
+  gsh.addColorStop(1, 'rgba(255,178,110,0)');
+  g.fillStyle = gsh;
+  g.fillRect(0, 0, w, h);
+  g.restore();
+  g.restore();
+
+  /* 10. 랜턴 */
+  var lx = lw, ly = lh, lr = Math.max(9, Math.min(w, h) * 0.024);
+  g.strokeStyle = 'rgba(214,178,132,0.35)';
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, ly - lr * 1.8); g.stroke();
+  var glow = g.createRadialGradient(lx, ly, lr * 0.4, lx, ly, lr * 9);
+  glow.addColorStop(0, 'rgba(255,214,152,0.55)');
+  glow.addColorStop(0.35, 'rgba(255,176,96,0.18)');
+  glow.addColorStop(1, 'rgba(255,160,80,0)');
+  g.fillStyle = glow;
+  g.beginPath(); g.arc(lx, ly, lr * 9, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,236,196,0.95)';
+  g.beginPath(); g.arc(lx, ly, lr * 0.82, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(120,70,34,0.55)';
+  g.fillRect(lx - lr * 0.9, ly - lr * 2.0, lr * 1.8, lr * 0.5);
+  g.fillRect(lx - lr * 0.9, ly + lr * 1.5, lr * 1.8, lr * 0.5);
+  g.strokeStyle = 'rgba(150,96,52,0.5)';
+  g.lineWidth = Math.max(1, lr * 0.14);
+  g.beginPath();
+  g.moveTo(lx - lr * 0.9, ly - lr * 1.5); g.lineTo(lx - lr * 0.9, ly + lr * 1.5);
+  g.moveTo(lx + lr * 0.9, ly - lr * 1.5); g.lineTo(lx + lr * 0.9, ly + lr * 1.5);
+  g.stroke();
+
+  /* 11. 천장 전선 · 작은 전구 */
+  var y0 = Math.max(h * 0.10, apexY * 0.62);
+  g.strokeStyle = 'rgba(120,92,64,0.42)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(w * 0.03, y0 * 0.70);
+  g.quadraticCurveTo(w * 0.5, y0 * 1.55, w * 0.97, y0 * 0.78);
+  g.stroke();
+  for(i = 1; i <= 8; i++){
+    t = i / 9;
+    var bx = w * 0.03 + (w * 0.94) * t;
+    var by = (1 - t) * (1 - t) * y0 * 0.70 + 2 * (1 - t) * t * y0 * 1.55 + t * t * y0 * 0.78;
+    var br = Math.max(1.6, Math.min(w, h) * 0.0055);
+    var bg = g.createRadialGradient(bx, by, 0, bx, by, br * 6);
+    bg.addColorStop(0, 'rgba(255,226,168,0.50)');
+    bg.addColorStop(1, 'rgba(255,190,120,0)');
+    g.fillStyle = bg;
+    g.beginPath(); g.arc(bx, by, br * 6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,242,212,0.88)';
+    g.beginPath(); g.arc(bx, by + br * 1.5, br, 0, Math.PI * 2); g.fill();
+  }
+
+  /* 12. 왼쪽 침낭 · 오른쪽 더플백 */
+  var bagY = baseY + sh * 0.10;
+  g.save();
+  g.translate(w * 0.115, bagY);
+  g.rotate(-0.06);
+  var bw = Math.min(w * 0.30, sh * 0.50), bh = Math.max(18, sh * 0.10);
+  g.fillStyle = '#3f2a44';
+  rr(-bw / 2, -bh, bw, bh * 1.35, bh * 0.55); g.fill();
+  g.fillStyle = 'rgba(255,214,168,0.10)';
+  rr(-bw * 0.44, -bh * 0.86, bw * 0.88, bh * 0.34, bh * 0.18); g.fill();
+  g.fillStyle = 'rgba(24,14,10,0.55)';
+  g.beginPath(); g.ellipse(bw * 0.46, -bh * 0.42, bh * 0.32, bh * 0.52, 0, 0, Math.PI * 2); g.fill();
+  g.restore();
+
+  g.save();
+  g.translate(w * 0.845, baseY + sh * 0.055);
+  var dw = Math.min(w * 0.20, sh * 0.32), dh = Math.max(16, sh * 0.09);
+  g.fillStyle = '#4a3521';
+  rr(-dw / 2, -dh, dw, dh * 1.25, dh * 0.3); g.fill();
+  g.strokeStyle = 'rgba(255,214,168,0.16)';
+  g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(-dw * 0.3, -dh * 0.95); g.lineTo(-dw * 0.3, -dh * 0.05); g.stroke();
+  g.beginPath(); g.moveTo(dw * 0.3, -dh * 0.95); g.lineTo(dw * 0.3, -dh * 0.05); g.stroke();
+  g.restore();
+
+  /* 13. 바닥에 드리운 랜턴 빛 */
+  var fl = g.createRadialGradient(w * 0.34, baseY, sh * 0.04, w * 0.34, baseY, sh * 0.90);
+  fl.addColorStop(0, 'rgba(255,196,126,0.18)');
+  fl.addColorStop(1, 'rgba(255,170,90,0)');
+  g.fillStyle = fl;
+  g.fillRect(0, fy, w, h - fy);
+
+  /* 14. 모서리 그늘 */
+  var vg = g.createRadialGradient(w * 0.5, h * 0.46, Math.min(w, h) * 0.18, w * 0.5, h * 0.46, Math.max(w, h) * 0.74);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+  g.fillStyle = vg;
+  g.fillRect(0, 0, w, h);
+}
+
+/* ---------------- 복장 카드 ---------------- */
+function buildOutfitChips(){
+  var wrap = byId('outfitList');
+  if(!wrap) return;
+  var R = window.Raccoon3D;
+  var list = (R && R.outfits) ? R.outfits() : [];
+  wrap.innerHTML = '';
+  for(var i = 0; i < list.length; i++){
+    (function(o){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rcard';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', 'false');
+      b.setAttribute('data-outfit', o.id);
+      b.setAttribute('aria-label', o.name + ' — ' + o.sub);
+      b.innerHTML = '<span class="e" aria-hidden="true">' + o.emoji + '</span><span class="n">' + o.short + '</span>';
+      b.addEventListener('click', function(){ pickOutfit(o.id); });
+      wrap.appendChild(b);
+    })(list[i]);
+  }
+}
+
+function syncOutfitChips(){
+  var wrap = byId('outfitList');
+  var R = window.Raccoon3D;
+  if(!wrap) return;
+  var cur = (R && R.outfit) ? R.outfit : 'camp';
+  var cards = wrap.querySelectorAll('.rcard');
+  for(var i = 0; i < cards.length; i++){
+    var on = cards[i].getAttribute('data-outfit') === cur;
+    cards[i].classList.toggle('on', on);
+    cards[i].setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+}
+
+function pickOutfit(id){
+  var R = window.Raccoon3D;
+  if(!R || !R.setOutfit) return false;
+  var o = R.setOutfit(id);
+  if(!o) return false;
+  syncOutfitChips();
+  toast(o.emoji + ' ' + o.name + ' — 갈아입었어요');
+  if(R.cheer) R.cheer();
+  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
+  return true;
+}
+
+/* ---------------- 들어가기 · 나가기 ---------------- */
+function enterTent(){
+  if(state.tent || tentSys.busy) return false;
+  var R = window.Raccoon3D;
+  if(!R || R.failed || !R.ready){ toast('3D 라쿤을 불러오지 못해 텐트에 들어갈 수 없어요'); return false; }
+  if(rainAmount() >= TENT_SLEEP_AT){ toast('비가 와서 라쿤은 텐트 안에서 자고 있어요 ⛺💤'); return false; }
+  tentSys.busy = true;
+  closeRacMenu();
+  if(joy.active) stickEnd();
+  var fade = byId('tentFade');
+  var entered = false;
+  var go = function(){
+    if(entered) return;
+    entered = true;
+    state.tent = true;
+    document.body.classList.add('tent');
+    layoutRoom(true);
+    byId('tentRoom').hidden = false;
+    byId('tentUI').hidden = false;
+    var st = tentSys.stage;
+    buildOutfitChips();
+    R.enterRoom({ baseY: st.baseY, height: st.height, zoom: 2.15, rot: 0.62 });
+    syncOutfitChips();
+    setTimeout(function(){ fade.classList.remove('on'); }, 70);
+    setTimeout(function(){ tentSys.busy = false; }, 430);
+    toast('텐트 안 · 아래에서 복장을 눌러 갈아입혀 보세요');
+  };
+  var walked = false;
+  var walkDone = function(){
+    if(walked) return;
+    walked = true;
+    if(fade) fade.classList.add('on');
+    setTimeout(go, 340);
+  };
+  if(R.gotoTent) R.gotoTent(walkDone);
+  else walkDone();
+  setTimeout(walkDone, 1900);          /* 길이 막혀도 들어간다 */
+  return true;
+}
+
+function exitTent(){
+  if(!state.tent || tentSys.busy) return false;
+  tentSys.busy = true;
+  var fade = byId('tentFade');
+  if(fade) fade.classList.add('on');
+  setTimeout(function(){
+    byId('tentRoom').hidden = true;
+    byId('tentUI').hidden = true;
+    document.body.classList.remove('tent');
+    state.tent = false;
+    var R = window.Raccoon3D;
+    if(R && R.exitRoom) R.exitRoom();
+    setTimeout(function(){
+      if(fade) fade.classList.remove('on');
+      tentSys.busy = false;
+      toast('텐트에서 나왔어요 · 갈아입은 옷 그대로입니다');
+      if(R && R.cheer) setTimeout(function(){ R.cheer(); }, 280);
+      updateTentBtn();
+    }, 80);
+  }, 300);
+  return true;
+}
+
+function wireTent(){
+  var go = byId('tentGo');
+  if(go) go.addEventListener('click', function(ev){ ev.stopPropagation(); enterTent(); });
+  var ex = byId('tentExit');
+  if(ex) ex.addEventListener('click', function(ev){ ev.stopPropagation(); exitTent(); });
+  var room = byId('tentRoom');
+  if(!room) return;
+  room.addEventListener('pointerdown', function(ev){
+    if(!state.tent) return;
+    var R = window.Raccoon3D;
+    if(!R || !R.room) return;
+    tentSys.drag = { id: ev.pointerId, x: ev.clientX };
+    try{ room.setPointerCapture(ev.pointerId); }catch(e){}
+    if(R.setRoomSpin) R.setRoomSpin(false);
+  });
+  room.addEventListener('pointermove', function(ev){
+    if(!tentSys.drag || ev.pointerId !== tentSys.drag.id) return;
+    var R = window.Raccoon3D;
+    var d = ev.clientX - tentSys.drag.x;
+    tentSys.drag.x = ev.clientX;
+    if(R && R.turnRoom) R.turnRoom(d * 0.012);
+  });
+  function up(ev){
+    if(!tentSys.drag || ev.pointerId !== tentSys.drag.id) return;
+    tentSys.drag = null;
+    var R = window.Raccoon3D;
+    if(R && R.setRoomSpin) R.setRoomSpin(true);
+  }
+  room.addEventListener('pointerup', up);
+  room.addEventListener('pointercancel', up);
+}
+
 /* 검증용 — 화면의 실제 상태를 읽기만 하는 훅 */
 window.CampfireScene = {
   debug: function(){
@@ -4267,8 +4882,30 @@ window.CampfireScene = {
       zen: !!state.zen, zenPressed: byId('zenToggle') ? byId('zenToggle').getAttribute('aria-pressed') : null,
       wxOpen: wxMenuOpen, wxHidden: byId('wxMenu') ? byId('wxMenu').hidden : null,
       racMenuOpen: racMenuOpen, racMenuHidden: racMenuEl ? racMenuEl.hidden : null,
-      introHidden: byId('intro') ? byId('intro').hidden : null
+      introHidden: byId('intro') ? byId('intro').hidden : null,
+      tent: !!state.tent, tentNear: tentSys.near, tentBusy: tentSys.busy,
+      tentBtnShown: byId('tentGo') ? byId('tentGo').classList.contains('show') : null,
+      tentBtnPos: byId('tentGo') ? [Math.round(parseFloat(byId('tentGo').style.left) || 0), Math.round(parseFloat(byId('tentGo').style.top) || 0)] : null,
+      tentRoomHidden: byId('tentRoom') ? byId('tentRoom').hidden : null,
+      tentUIHidden: byId('tentUI') ? byId('tentUI').hidden : null,
+      tentCx: Math.round(G.tentX || 0), tentCy: Math.round(G.tentY || 0),
+      tentW: Math.round(G.tentW || 0), tentH: Math.round(G.tentH || 0),
+      outfit: (window.Raccoon3D && window.Raccoon3D.outfit) || null,
+      outfitSaved: lsGet('cf_outfit'),
+      room: !!(window.Raccoon3D && window.Raccoon3D.room),
+      roomSpin: !!(window.Raccoon3D && window.Raccoon3D.roomSpin)
     };
+  },
+  enterTent: function(){ return enterTent(); },
+  exitTent: function(){ return exitTent(); },
+  pickOutfit: function(id){ return pickOutfit(id); },
+  tentNearNow: function(){ return tentNearNow(); },
+  tentBtnRect: function(){
+    var el = byId('tentGo');
+    if(!el) return null;
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height,
+             left: r.left, right: r.right, top: r.top, bottom: r.bottom };
   }
 };
 
@@ -4281,6 +4918,8 @@ function init(){
   initSliders();
   wire();
   wireRaccoonUI();
+  wireTent();
+  placeTentBtn();
   renderStats();
   updateSoundUI();
   updateWorryCount();
@@ -4337,6 +4976,7 @@ var api = window.Raccoon3D = {
 var TILT = 15 * Math.PI / 180;
 var CT = Math.cos(TILT), ST = Math.sin(TILT);
 var CAMZ = 520;
+var ZOOM = 1;              /* 텐트 안 옷장에서는 카메라를 당겨 라쿤을 크게 본다 */
 var L = null, W = 0, H = 0, camY = 0;
 
 var renderer;
@@ -4425,6 +5065,7 @@ scene.add(holder);
 
 var model = null, mixer = null, actions = {}, headBone = null, cur = null;
 var modelH = 1.5588, modelMinY = -0.3386, modelScale = 50;
+var modelVisH = 0;          /* 형상 실제 높이 — 텐트 안에서 크기를 맞출 때만 쓴다 */
 
 /* 상태: seated | sitDown | standing | standUp | walk | jump | prone | crawl | goProne | getUp */
 var S = {
@@ -4443,9 +5084,9 @@ function applyLayout(){
   W = L.W; H = L.H;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(W, H, false);
-  camera.left = -W / 2; camera.right = W / 2;
-  camera.top = H / 2; camera.bottom = -H / 2;
-  camY = (L.racY - H / 2 + CAMZ * ST) / CT;
+  camera.left = -W / 2 / ZOOM; camera.right = W / 2 / ZOOM;
+  camera.top = H / 2 / ZOOM; camera.bottom = -H / 2 / ZOOM;
+  camY = ((L.racY - H / 2) / ZOOM + CAMZ * ST) / CT;
   camera.position.set(0, camY, CAMZ);
   camera.rotation.set(-TILT, 0, 0);
   camera.updateProjectionMatrix();
@@ -4456,7 +5097,7 @@ function applyLayout(){
     model.position.y = -modelMinY * modelScale;
   }
   /* 화덕 불빛은 2D 그림의 화덕 자리 그대로 (조금 뒤·불꽃 높이) */
-  fireLight.position.set(wx(L.fireX), (L.fireH * 0.34) / CT, (L.fireY - L.racY) / ST);
+  if(!ROOM.on) fireLight.position.set(wx(L.fireX), (L.fireH * 0.34) / CT, (L.fireY - L.racY) / ST);
   if(!S.placed){ S.x = wx(L.homeX); S.placed = true; }
   var c0 = confine(S.x, S.z);
   S.x = c0.x; S.z = c0.z;
@@ -4496,8 +5137,8 @@ function confine(x, z){
 /* 월드 → 화면 (말풍선·z 표시용) */
 function project(p){
   return {
-    x: W / 2 + p.x,
-    y: H / 2 - ((p.y - camY) * CT - (p.z - CAMZ) * ST)
+    x: W / 2 + p.x * ZOOM,
+    y: H / 2 - ((p.y - camY) * CT - (p.z - CAMZ) * ST) * ZOOM
   };
 }
 
@@ -4666,6 +5307,23 @@ function playWalk(m, dt){
 function update(dt){
   S.clipHold = Math.max(0, S.clipHold - dt);
 
+  /* 텐트 안 옷장 — 제자리에서 천천히 돌면서 옷을 보여 준다 */
+  if(ROOM.on){
+    if(ROOM.spin && S.mode !== 'jump') S.rotT += dt * 0.30;
+    var rdt = S.rotT - S.rot;
+    while(rdt > Math.PI) rdt -= Math.PI * 2;
+    while(rdt < -Math.PI) rdt += Math.PI * 2;
+    S.rot += rdt * Math.min(1, dt * 7);
+    if(S.mode === 'seated' || S.mode === 'sitDown' || S.mode === 'walk' || S.mode === 'prone' ||
+       S.mode === 'crawl' || S.mode === 'goProne' || S.mode === 'getUp'){
+      S.mode = 'standing';
+      play('stand_up', 0.12, { once: true });
+    }
+    S.idleT = 0;
+    api.state = S.mode;
+    return;
+  }
+
   /* 비가 오면 라쿤은 텐트 안 (2D 그림의 텐트 취침과 맞춘다) */
   var rainNow = api.env.rain >= 0.35;
   if(rainNow !== S.hidden) setHidden(rainNow);
@@ -4690,6 +5348,24 @@ function update(dt){
     } else if(S.mode === 'crawl' && !moving){
       S.mode = 'prone';
       if(cur) cur.paused = true;      /* 기어가던 자리에서 그대로 멈춘다 */
+    }
+  } else if(S.task === 'tent' && S.mode !== 'goProne' && S.mode !== 'getUp' && S.mode !== 'prone' && S.mode !== 'crawl'){
+    /* 텐트 입구로 걸어간다 — 다가가면 바로 멈추고 Page 에 알린다 */
+    S.tentT = (S.tentT || 0) + dt;
+    var ttx = wx(L.tentX === undefined ? L.homeX : L.tentX);
+    var ttz = L.zMin + 8;
+    var tdx = ttx - S.x, tdz = ttz - S.z;
+    var td = Math.sqrt(tdx * tdx + tdz * tdz);
+    if(td < 8 || S.tentT > 1.45){
+      S.task = null;
+      S.rotT = Math.atan2(wx(L.tentX === undefined ? L.homeX : L.tentX) - S.x, -12 - S.z);
+      var cbT = S.tentCb; S.tentCb = null;
+      if(cbT) cbT();
+    } else {
+      S.mode = 'walk';
+      S.rotT = Math.atan2(tdx, tdz);
+      step(tdx / td, tdz / td, 62, dt);
+      playWalk(0.72, dt);
     }
   } else if(S.task === 'warm' && S.mode !== 'goProne' && S.mode !== 'getUp' && S.mode !== 'prone' && S.mode !== 'crawl'){
     /* 불쬐기 — 화덕 앞 자리로 걸어가 앉는다 */
@@ -4766,11 +5442,27 @@ function headScreen(){
 var C_SKY_N = new THREE.Color(0x36486e), C_SKY_D = new THREE.Color(0xd6e8ff);
 var C_GND_N = new THREE.Color(0x241a12), C_GND_D = new THREE.Color(0x6b5a3c);
 var C_KEY_N = new THREE.Color(0x9fb6e0), C_KEY_D = new THREE.Color(0xfff2dd);
+var C_RIM = new THREE.Color(0x9fb8ff), C_FILL = new THREE.Color(0xffe2c0);
 
 function updateLights(dt){
   var day = clamp(api.env.day, 0, 1);
   var fire = clamp(api.env.fire, 0, 1);
   var rain = clamp(api.env.rain, 0, 1);
+
+  /* 텐트 안 — 랜턴 한 자루가 앞쪽 왼편에서 비춘다 */
+  if(ROOM.on){
+    var fl = 1 + 0.10 * Math.sin(T * 7.1) + 0.06 * Math.sin(T * 3.3 + 1.2) + 0.035 * Math.sin(T * 13.7);
+    hemi.color.setHex(0x7c5a3a); hemi.groundColor.setHex(0x2b1a11);
+    hemi.intensity = 1.05;
+    key.color.setHex(0xffd7a8); key.intensity = 0.62;
+    rim.color.setHex(0xb9c8ff); rim.intensity = 0.26;
+    fill.color.setHex(0xffd9b0); fill.intensity = 0.42;
+    fireLight.position.set(-118, 168, 96);
+    fireLight.color.setRGB(1, 0.74, 0.44);
+    fireLight.intensity = 36000 * fl;
+    groundMat.opacity = 0;
+    return;
+  }
 
   hemi.color.copy(C_SKY_N).lerp(C_SKY_D, day);
   hemi.groundColor.copy(C_GND_N).lerp(C_GND_D, day);
@@ -4780,7 +5472,9 @@ function updateLights(dt){
   key.intensity = (0.30 + 1.05 * day) * (1 - 0.5 * rain);
 
   rim.intensity = 0.28 + 0.42 * (1 - day);
+  rim.color.copy(C_RIM);
   fill.intensity = (0.18 + 0.32 * (1 - day)) * (1 - 0.35 * rain);
+  fill.color.copy(C_FILL);
 
   var flick = 1 + 0.14 * Math.sin(T * 11.3) + 0.09 * Math.sin(T * 6.1 + 1.7) + 0.05 * Math.sin(T * 21.7);
   fireLight.intensity = (3200 + 34000 * fire) * flick * (1 - 0.82 * rain);
@@ -4852,6 +5546,501 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 
+/* =====================================================================
+   복장(코디) — character.glb 재질을 리컬러하고 본에 3D 소품을 붙인다
+   · jacket(몸통 재킷: 크림 + 어두운 칼라) · fleece(가슴 플리스)
+   · pants(바지) · olive_knit(비니) · olive(방울 + 목수건)
+   · olive_dark(지퍼) · khaki_dark(발)  — 19개 재질은 각각 따로 그려진다
+   ===================================================================== */
+var CLOTH = {};
+var CLOTH_ORIG = {};
+var props = {};
+var texCache = {}; 
+var texOrder = [];
+var OUTFITS = [
+  { id:'camp', emoji:'🏕️', name:'기본 캠핑룩', short:'기본 캠핑', sub:'크림 플리스 + 카키 비니',
+    mats:{}, tint:{}, hide:[], rough:{}, props:[] },
+  { id:'spring', emoji:'🌱', name:'봄 새싹 산책룩', short:'봄 새싹', sub:'새싹빛 플리스 + 꽃머리띠',
+    mats:{ jacket:{ hue:96, sat:0.55, lum:1.06 }, fleece:{ hue:92, sat:0.48, lum:1.08 },
+           pants:{ hue:98, sat:0.42, lum:1.16 }, olive_knit:{ hue:338, sat:1.90, lum:1.38 } },
+    tint:{ olive:'#e58fab', olive_dark:'#cf7590', khaki_dark:'#cbb79a' },
+    hide:[], rough:{}, props:['flowers'] },
+  { id:'summer', emoji:'🌊', name:'여름 계곡 캠프룩', short:'여름 계곡', sub:'하늘빛 플리스 + 밀짚모자',
+    mats:{ jacket:{ hue:198, sat:0.55, lum:1.08 }, fleece:{ hue:198, sat:0.44, lum:1.10 },
+           pants:{ hue:42, sat:0.50, lum:1.20 }, olive_knit:{ hue:46, sat:1.65, lum:1.85 } },
+    tint:{ olive:'#e8c86a', olive_dark:'#c9a445', khaki_dark:'#e0cfae' },
+    hide:[], rough:{}, props:['straw', 'glasses'] },
+  { id:'autumn', emoji:'🍁', name:'가을 단풍 체크룩', short:'가을 단풍', sub:'단풍빛 체크 + 머스터드 비니',
+    mats:{ jacket:{ hue:16, sat:1.30, lum:0.96, pattern:'check' }, fleece:{ hue:20, sat:1.10, lum:0.94 },
+           pants:{ hue:24, sat:1.20, lum:0.76 }, olive_knit:{ hue:34, sat:1.80, lum:1.46 } },
+    tint:{ olive:'#c07a33', olive_dark:'#9a5c22', khaki_dark:'#a98a63' },
+    hide:[], rough:{ jacket:0.98 }, props:['scarfCheck'] },
+  { id:'winter', emoji:'❄️', name:'겨울 크림 플리스룩', short:'겨울 크림', sub:'크림 플리스 + 남색 비니·목도리',
+    mats:{ jacket:{ hue:40, sat:0.25, lum:1.16, gain:0.10 }, fleece:{ hue:40, sat:0.20, lum:1.18 },
+           pants:{ hue:216, sat:0.70, lum:0.60 }, olive_knit:{ hue:218, sat:1.30, lum:0.95 } },
+    tint:{ olive:'#3b4a76', olive_dark:'#2b3759', khaki_dark:'#8f7a5e' },
+    hide:[], rough:{ fleece:1.0 }, props:['scarfThick'] },
+  { id:'rain', emoji:'☔', name:'비 오는 날 우비룩', short:'노란 우비', sub:'노란 우비 + 우비 후드',
+    mats:{ jacket:{ hue:48, sat:3.00, lum:0.68 }, fleece:{ hue:48, sat:2.20, lum:0.70 },
+           pants:{ hue:48, sat:2.20, lum:1.02 }, olive_knit:{ hue:48, sat:1.90, lum:0.92 } },
+    tint:{ olive:'#e8b420', olive_dark:'#c08f10', khaki_dark:'#e2c14a' },
+    hide:[], rough:{ jacket:0.36, fleece:0.42, pants:0.46 }, props:['hood'] },
+  { id:'night', emoji:'🌙', name:'달빛 잠옷룩', short:'달빛 잠옷', sub:'라벤더 잠옷 + 별무늬 수면모자',
+    mats:{ jacket:{ hue:262, sat:1.60, lum:0.88, pattern:'stars' }, fleece:{ hue:264, sat:1.20, lum:0.95 },
+           pants:{ hue:262, sat:0.90, lum:1.00 }, olive_knit:{ hue:280, sat:1.10, lum:1.20 } },
+    tint:{ olive:'#b9a6e6', olive_dark:'#9482c4', khaki_dark:'#cbbfe2' },
+    hide:['olive_knit', 'olive'], rough:{ fleece:1.0 }, props:['nightcap'] }
+];
+
+function hue2rgb(p, q, t){
+  if(t < 0) t += 1;
+  if(t > 1) t -= 1;
+  if(t < 1 / 6) return p + (q - p) * 6 * t;
+  if(t < 1 / 2) return q;
+  if(t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+  return p;
+}
+
+function starShape(g, x, y, r){
+  g.beginPath();
+  for(var i = 0; i < 10; i++){
+    var a = -Math.PI / 2 + i * Math.PI / 5;
+    var rr = (i % 2) ? r * 0.44 : r;
+    var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    if(i) g.lineTo(px, py); else g.moveTo(px, py);
+  }
+  g.closePath();
+  g.fill();
+}
+
+/* 천 패턴 — 리컬러 전에 천 위에 그려 넣는다 (같은 색조로 물든다) */
+function drawFabric(g, w, h, spec){
+  if(spec.pattern === 'check'){
+    var st = Math.max(24, Math.round(Math.min(w, h) / 9));
+    g.save();
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = 0.42;
+    g.fillStyle = '#8b6a48';
+    for(var y = 0; y < h; y += st) g.fillRect(0, y, w, st * 0.42);
+    for(var x = 0; x < w; x += st) g.fillRect(x, 0, st * 0.42, h);
+    g.globalAlpha = 0.16;
+    g.fillStyle = '#ffffff';
+    for(var y2 = st * 0.5; y2 < h; y2 += st) g.fillRect(0, y2, w, Math.max(1, st * 0.07));
+    for(var x2 = st * 0.5; x2 < w; x2 += st) g.fillRect(x2, 0, Math.max(1, st * 0.07), h);
+    g.restore();
+  } else if(spec.pattern === 'stars'){
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    g.globalAlpha = 0.60;
+    g.fillStyle = '#fff6da';
+    var st2 = Math.max(28, Math.round(Math.min(w, h) / 8));
+    for(var yy = st2 * 0.6; yy < h; yy += st2){
+      for(var xx = st2 * 0.6; xx < w; xx += st2){
+        var ox = xx + ((Math.round(yy) * 7) % 13) - 6;
+        var oy = yy + ((Math.round(xx) * 5) % 11) - 5;
+        starShape(g, ox, oy, Math.max(1.8, st2 * 0.10));
+      }
+    }
+    g.restore();
+  }
+}
+
+/* HSL 로 천을 다시 물들인다 — 무늬·주름 같은 명암은 그대로 남는다 */
+function recolorTex(srcTex, spec){
+  var img = srcTex && srcTex.image;
+  if(!img || !img.width) return null;
+  /* 천은 원본보다 작게 다시 그린다 — 무늬 결은 충분하고 메모리는 1/4 */
+  var srcW = img.width, srcH = img.height;
+  var k = Math.min(1, 512 / Math.max(srcW, srcH));
+  var w = Math.max(64, Math.round(srcW * k)), h = Math.max(64, Math.round(srcH * k));
+  var c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  var g = c.getContext('2d');
+  if(!g) return null;
+  g.imageSmoothingEnabled = true;
+  g.drawImage(img, 0, 0, w, h);
+  if(spec.pattern) drawFabric(g, w, h, spec);
+  var data;
+  try { data = g.getImageData(0, 0, w, h); } catch(err){ return null; }
+  var d = data.data;
+  var dHue = (spec.hue === undefined ? 0 : spec.hue) / 360;   /* 절대 색조 (0~360) */
+  var satM = (spec.sat === undefined ? 1 : spec.sat);
+  var lumM = (spec.lum === undefined ? 1 : spec.lum);
+  var gain = (spec.gain === undefined ? 0 : spec.gain);
+  var i, r, gg, b, mx, mn, l, s, hh, dd, p, q, R2, G2, B2;
+  for(i = 0; i < d.length; i += 4){
+    r = d[i] / 255; gg = d[i + 1] / 255; b = d[i + 2] / 255;
+    mx = r > gg ? (r > b ? r : b) : (gg > b ? gg : b);
+    mn = r < gg ? (r < b ? r : b) : (gg < b ? gg : b);
+    l = (mx + mn) * 0.5;
+    s = 0; hh = 0;
+    if(mx > mn + 0.0001){
+      dd = mx - mn;
+      s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+      if(mx === r) hh = (gg - b) / dd + (gg < b ? 6 : 0);
+      else if(mx === gg) hh = (b - r) / dd + 2;
+      else hh = (r - gg) / dd + 4;
+      hh /= 6;
+    }
+    hh = dHue;
+    s = clamp(s * satM, 0, 1);
+    l = clamp((l - 0.5) * (1 + gain) + 0.5, 0, 1) * lumM;
+    l = clamp(l, 0, 1);
+    if(s < 0.002){ R2 = G2 = B2 = l; }
+    else {
+      q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      p = 2 * l - q;
+      R2 = hue2rgb(p, q, hh + 1 / 3);
+      G2 = hue2rgb(p, q, hh);
+      B2 = hue2rgb(p, q, hh - 1 / 3);
+    }
+    d[i] = R2 * 255; d[i + 1] = G2 * 255; d[i + 2] = B2 * 255;
+  }
+  g.putImageData(data, 0, 0);
+  var t = new THREE.CanvasTexture(c);
+  t.flipY = srcTex.flipY;
+  t.wrapS = srcTex.wrapS;
+  t.wrapT = srcTex.wrapT;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+function texFor(o, name){
+  var cache = texCache[o.id];
+  if(!cache){ cache = texCache[o.id] = {}; texOrder.push(o.id); }
+  if(cache[name]) return cache[name];
+  var orig = CLOTH_ORIG[name];
+  var spec = o.mats[name];
+  if(!orig || !orig.map || !spec) return null;
+  var t = recolorTex(orig.map, spec);
+  if(t) cache[name] = t;
+  trimTexCache(o.id);
+  return t;
+}
+
+function trimTexCache(keepId){
+  var guard = 0;
+  while(texOrder.length > 3 && guard++ < 20){
+    var old = texOrder.shift();
+    if(old === keepId){ texOrder.push(old); continue; }
+    var c = texCache[old];
+    if(c){ for(var k in c){ try { if(c[k] && c[k].dispose) c[k].dispose(); } catch(e){} } }
+    delete texCache[old];
+  }
+}
+
+function collectCloth(){
+  if(!model) return;
+  model.traverse(function(o){
+    if(!o.isMesh && !o.isSkinnedMesh) return;
+    var arr = Array.isArray(o.material) ? o.material : [o.material];
+    for(var i = 0; i < arr.length; i++){
+      var m = arr[i];
+      if(!m || !m.name) continue;
+      CLOTH[m.name] = m;
+      CLOTH_ORIG[m.name] = {
+        map: m.map, color: m.color ? m.color.clone() : null,
+        roughness: m.roughness, visible: m.visible
+      };
+    }
+  });
+}
+
+function setOutfit(id){
+  var o = null;
+  for(var i = 0; i < OUTFITS.length; i++) if(OUTFITS[i].id === id) o = OUTFITS[i];
+  if(!o || !model) return null;
+  var k;
+  for(k in CLOTH){
+    var m0 = CLOTH[k], o0 = CLOTH_ORIG[k];
+    if(!m0 || !o0) continue;
+    m0.visible = true;
+    if(o0.color) m0.color.copy(o0.color);
+    if(o0.roughness !== undefined) m0.roughness = o0.roughness;
+    if(o0.map) m0.map = o0.map;
+  }
+  for(k in (o.mats || {})){
+    var m1 = CLOTH[k];
+    if(!m1) continue;
+    var tex = texFor(o, k);
+    if(tex) m1.map = tex;
+    m1.color.setRGB(1, 1, 1);
+    if(o.rough && o.rough[k] !== undefined) m1.roughness = o.rough[k];
+  }
+  for(k in (o.tint || {})){
+    if(CLOTH[k]){ CLOTH[k].color.set(o.tint[k]); CLOTH[k].visible = true; }
+  }
+  for(i = 0; i < (o.hide || []).length; i++){
+    if(CLOTH[o.hide[i]]) CLOTH[o.hide[i]].visible = false;
+  }
+  showProps(o.props || []);
+  api.outfit = o.id;
+  try { window.localStorage.setItem('cf_outfit', o.id); } catch(e){}
+  return { id: o.id, name: o.name, short: o.short, sub: o.sub, emoji: o.emoji };
+}
+
+function showProps(list){
+  for(var k in props){
+    if(props[k]) props[k].visible = list.indexOf(k) >= 0;
+  }
+}
+
+/* ------------------------------ 3D 소품 ------------------------------ */
+function propMat(color, rough, metal){
+  return new THREE.MeshStandardMaterial({
+    color: color,
+    roughness: (rough === undefined ? 0.9 : rough),
+    metalness: metal || 0
+  });
+}
+function propAdd(group, geo, mat, x, y, z, rx, ry, rz){
+  var m = new THREE.Mesh(geo, mat);
+  m.position.set(x || 0, y || 0, z || 0);
+  m.rotation.set(rx || 0, ry || 0, rz || 0);
+  m.castShadow = true;
+  m.receiveShadow = false;
+  group.add(m);
+  return m;
+}
+function checkTexture(a, b){
+  var c = document.createElement('canvas');
+  c.width = c.height = 64;
+  var g = c.getContext('2d');
+  g.fillStyle = a; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = b;
+  g.fillRect(0, 0, 64, 10); g.fillRect(0, 32, 64, 10);
+  g.fillRect(0, 0, 10, 64); g.fillRect(32, 0, 10, 64);
+  g.globalAlpha = 0.35; g.fillStyle = '#ffffff';
+  g.fillRect(0, 20, 64, 2); g.fillRect(20, 0, 2, 64);
+  var t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function buildProps(){
+  var head = model.getObjectByName('head');
+  var chest = model.getObjectByName('chest') || head;
+  if(!head || !chest) return;
+
+  /* 봄 — 꽃 머리띠 */
+  var fl = new THREE.Group();
+  var bandMat = propMat(0x76b055, 0.85);
+  propAdd(fl, new THREE.TorusGeometry(0.664, 0.030, 8, 36), bandMat, 0, 0.50, 0, Math.PI / 2);
+  var petalA = propMat(0xffc2d6, 0.7), petalB = propMat(0xfff2f6, 0.7), coreMat = propMat(0xffcf63, 0.6);
+  var angles = [-1.02, -0.42, 0.22, 0.86];
+  for(var i = 0; i < angles.length; i++){
+    var a = angles[i];
+    var fg = new THREE.Group();
+    fg.position.set(Math.sin(a) * 0.655, 0.505, Math.cos(a) * 0.655);
+    fg.rotation.y = a;
+    for(var k = 0; k < 5; k++){
+      var t2 = k / 5 * Math.PI * 2;
+      propAdd(fg, new THREE.SphereGeometry(0.058, 8, 6), (i % 2 ? petalB : petalA), Math.cos(t2) * 0.072, Math.sin(t2) * 0.072, 0.028);
+    }
+    propAdd(fg, new THREE.SphereGeometry(0.045, 8, 6), coreMat, 0, 0, 0.052);
+    fl.add(fg);
+  }
+  fl.visible = false; head.add(fl); props.flowers = fl;
+
+  /* 여름 — 밀짚모자 (비니 위에 쓰는 챙 넓은 모자) */
+  var straw = new THREE.Group();
+  var strawMat = propMat(0xe6c97e, 0.94);
+  propAdd(straw, new THREE.CylinderGeometry(0.54, 0.72, 0.46, 24), strawMat, 0, 0.90, 0, 0.02);
+  propAdd(straw, new THREE.CylinderGeometry(0.78, 0.99, 0.04, 30), strawMat, 0, 0.665, 0, 0.09);
+  propAdd(straw, new THREE.TorusGeometry(0.715, 0.042, 8, 30), propMat(0xc25a4a, 0.85), 0, 0.700, 0, Math.PI / 2);
+  propAdd(straw, new THREE.SphereGeometry(0.052, 8, 6), propMat(0xfff0c8, 0.8), -0.56, 0.700, 0.46);
+  straw.visible = false; head.add(straw); props.straw = straw;
+
+  var gl = new THREE.Group();
+  var lensMat = new THREE.MeshStandardMaterial({ color: 0x2a2f3c, roughness: 0.22, metalness: 0.15, transparent: true, opacity: 0.88 });
+  var frameMat = propMat(0x241d19, 0.5, 0.25);
+  for(i = 0; i < 2; i++){
+    var sgn = i ? 1 : -1;
+    propAdd(gl, new THREE.CylinderGeometry(0.185, 0.185, 0.028, 18), lensMat, sgn * 0.30, 0.245, 0.585, Math.PI / 2);
+    propAdd(gl, new THREE.TorusGeometry(0.196, 0.021, 6, 18), frameMat, sgn * 0.30, 0.245, 0.598);
+    propAdd(gl, new THREE.BoxGeometry(0.028, 0.028, 0.40), frameMat, sgn * 0.495, 0.245, 0.365, 0, sgn * 0.20);
+  }
+  propAdd(gl, new THREE.BoxGeometry(0.15, 0.024, 0.024), frameMat, 0, 0.245, 0.60);
+  gl.visible = false; head.add(gl); props.glasses = gl;
+
+  /* 가을 — 체크 목도리 / 겨울 — 두터운 목도리 */
+  function makeScarf(color, tube, tex){
+    var s = new THREE.Group();
+    s.position.set(0, 0.20, 0.02);
+    var mt = new THREE.MeshStandardMaterial({ color: color, roughness: 0.96, metalness: 0 });
+    if(tex) mt.map = tex;
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.505, tube, 10, 26), mt);
+    ring.rotation.x = Math.PI / 2;
+    ring.castShadow = true;
+    s.add(ring);
+    var tail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.10), mt);
+    tail.position.set(0.17, -0.32, 0.40);
+    tail.rotation.set(-0.14, 0.12, 0.10);
+    tail.castShadow = true;
+    s.add(tail);
+    var tail2 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.30, 0.09), mt);
+    tail2.position.set(-0.16, -0.20, 0.42);
+    tail2.rotation.set(-0.10, -0.14, -0.08);
+    tail2.castShadow = true;
+    s.add(tail2);
+    s.visible = false;
+    return s;
+  }
+  var sc1 = makeScarf(0xffffff, 0.115, checkTexture('#b4472f', '#6e2a1e'));
+  chest.add(sc1); props.scarfCheck = sc1;
+  var sc2 = makeScarf(0xf3e6d2, 0.185, null);
+  chest.add(sc2); props.scarfThick = sc2;
+
+  /* 비 — 노란 우비 모자 (비 오는 날 삿갓처럼 내려쓰는 고무 모자) */
+  var hd = new THREE.Group();
+  var hoodMat = propMat(0xf0c230, 0.34, 0.04);
+  hoodMat.side = THREE.DoubleSide;
+  propAdd(hd, new THREE.ConeGeometry(0.90, 0.55, 26, 1, true), hoodMat, 0, 1.01, 0, 0.03);
+  propAdd(hd, new THREE.TorusGeometry(0.885, 0.042, 8, 30), propMat(0xd9a81c, 0.42), 0, 0.740, 0, Math.PI / 2);
+  propAdd(hd, new THREE.SphereGeometry(0.07, 10, 8), propMat(0xf6d34a, 0.3), 0, 1.29, -0.02);
+  hd.visible = false; head.add(hd); props.hood = hd;
+
+  /* 달빛 — 수면모자 */
+  var nc = new THREE.Group();
+  var capMat = propMat(0xc9b6ee, 0.95);
+  var cap = new THREE.Mesh(new THREE.ConeGeometry(0.615, 0.96, 20), capMat);
+  cap.position.set(0, 1.03, -0.10);
+  cap.rotation.set(-0.30, 0, 0);
+  cap.castShadow = true;
+  nc.add(cap);
+  propAdd(nc, new THREE.TorusGeometry(0.625, 0.095, 8, 26), propMat(0xf6f0ff, 0.95), 0, 0.545, 0, Math.PI / 2);
+  propAdd(nc, new THREE.SphereGeometry(0.165, 12, 10), propMat(0xf6f0ff, 0.95), 0, 1.44, -0.26);
+  propAdd(nc, new THREE.SphereGeometry(0.045, 8, 6), propMat(0x8f7bc4, 0.8), 0.30, 1.02, 0.30);
+  nc.visible = false; head.add(nc); props.nightcap = nc;
+}
+
+/* =====================================================================
+   텐트 안 — 같은 라쿤·같은 조명을 쓰고 카메라만 당겨서 크게 본다
+   ===================================================================== */
+var ROOM = { on: false, zoom: 1, baseY: 0, height: 0, spin: true, saved: null };
+
+api.room = false;
+api.roomSpin = true;
+api.outfit = 'camp';
+
+api.outfits = function(){
+  var out = [];
+  for(var i = 0; i < OUTFITS.length; i++){
+    out.push({ id: OUTFITS[i].id, name: OUTFITS[i].name, short: OUTFITS[i].short,
+               sub: OUTFITS[i].sub, emoji: OUTFITS[i].emoji });
+  }
+  return out;
+};
+
+api.setOutfit = function(id){ return setOutfit(id); };
+
+function roomTexHeight(){
+  /* 요청한 화면 높이(px)가 나오도록 모델 높이 차이를 보정 */
+  var k = modelVisH > 0.1 ? (modelH / modelVisH) : 1;
+  return (ROOM.height / ROOM.zoom) * k * 1.055;
+}
+
+api.enterRoom = function(opt){
+  if(!api.ready || ROOM.on) return false;
+  opt = opt || {};
+  ROOM.saved = { L: L, x: S.x, z: S.z, rot: S.rot, rotT: S.rotT };
+  ROOM.zoom = clamp(opt.zoom || 2.1, 1.2, 3.4);
+  ROOM.height = opt.height || 320;
+  ROOM.baseY = opt.baseY || H * 0.66;
+  ROOM.spin = true;
+  api.roomSpin = true;
+  ZOOM = ROOM.zoom;
+  L = {
+    W: W, H: H, racY: ROOM.baseY,
+    heightPx: roomTexHeight(),
+    xMin: W / 2 - 0.5, xMax: W / 2 + 0.5, zMin: -0.5, zMax: 0.5,
+    pitX: 0, pitY: 0, pitR: 0, pitRY: 0,
+    homeX: 0, warmX: 0, fireX: 0, fireY: 0, fireH: 0, wide: false, room: true
+  };
+  S.x = 0; S.z = 0; S.placed = true; S.task = null;
+  S.rot = (opt.rot === undefined ? 0.55 : opt.rot);
+  S.rotT = S.rot;
+  S.hidden = false; S.idleT = 0;
+  api.hidden = false;
+  holder.visible = true; ao.visible = true;
+  S.mode = 'standing';
+  ROOM.on = true; api.room = true;
+  applyLayout();
+  if(cur){ cur.stop(); cur = null; }        /* 자세가 섞이지 않게 한 번 끊고 다시 일어선다 */
+  play('stand_up', 0.10, { once: true, restart: true });
+  api.state = S.mode;
+  return true;
+};
+
+api.exitRoom = function(){
+  if(!ROOM.on) return false;
+  ROOM.on = false; api.room = false;
+  ZOOM = 1;
+  var sv = ROOM.saved || {};
+  if(sv.L) L = sv.L;
+  /* 텐트에서 나오면 텐트 앞에 선다 */
+  if(L && L.tentX !== undefined){
+    var ex = wx(L.tentX), ez = L.zMin + 8;
+    var ce = confine(ex, ez);
+    S.x = ce.x; S.z = ce.z;
+    S.rot = 0; S.rotT = 0;
+  } else {
+    S.x = (sv.x === undefined ? 0 : sv.x);
+    S.z = (sv.z === undefined ? 0 : sv.z);
+    S.rot = (sv.rot === undefined ? S.rot : sv.rot);
+    S.rotT = (sv.rotT === undefined ? S.rotT : sv.rotT);
+  }
+  S.placed = true; S.task = null; S.idleT = 0;
+  applyLayout();
+  S.hidden = false; api.hidden = false;
+  holder.visible = true; ao.visible = true;
+  S.mode = 'seated';
+  startSit(0.18);
+  api.state = S.mode;
+  return true;
+};
+
+api.setRoomStage = function(baseY, height){
+  ROOM.baseY = baseY;
+  ROOM.height = height;
+  if(!ROOM.on || !L) return;
+  L.racY = baseY;
+  L.heightPx = roomTexHeight();
+  applyLayout();
+};
+
+api.setRoomSpin = function(on){
+  ROOM.spin = !!on;
+  api.roomSpin = !!on;
+};
+
+api.turnRoom = function(delta){
+  if(!ROOM.on) return;
+  S.rotT += delta;
+};
+
+api.cheer = function(){
+  if(!api.ready || S.hidden) return;
+  jump();
+  addBubble('emote', pick(['♥', '✨', '♪', '🔥']));
+};
+
+/* 텐트 쪽으로 두어 걸음 — 다가가면 Page 가 페이드로 텐트 안을 연다 */
+api.gotoTent = function(cb){
+  if(!api.ready || !L || ROOM.on || api.hidden){ if(cb) cb(); return false; }
+  api.input.x = 0; api.input.y = 0;
+  S.task = 'tent';
+  S.tentT = 0;
+  S.tentCb = cb || null;
+  return true;
+};
+
 /* ------------------------------ 바깥 API ------------------------------ */
 api.setLayout = function(next){
   if(!next) return;
@@ -4889,11 +6078,11 @@ api.poke = function(){
 api.hitTest = function(px, py, pad){
   if(!api.ready || S.hidden || !L || !model) return false;
   pad = pad || 0;
-  var sx = W / 2 + S.x;
-  var sy = L.racY + S.z * ST;
+  var sx = W / 2 + S.x * ZOOM;
+  var sy = L.racY + S.z * ST * ZOOM;
   var flat = (S.mode === 'prone' || S.mode === 'crawl');
-  var h = L.heightPx * (flat ? 0.62 : 1.04);
-  var w = L.heightPx * 0.78;
+  var h = L.heightPx * ZOOM * (flat ? 0.62 : 1.04);
+  var w = L.heightPx * ZOOM * 0.78;
   /* 싼 사각형으로 먼저 거르고 */
   if(!(px > sx - w * 0.5 - pad && px < sx + w * 0.5 + pad && py > sy - h - pad && py < sy + 12 + pad)) return false;
   /* 실제 3D 메시 실루엣에 광선이 닿는지 본다 — 발밑 장작더미·화덕과 겹치는 부분을 가려낸다 */
@@ -4915,10 +6104,10 @@ var HIT_OFFS = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1],
 api.screenBox = function(){
   if(!api.ready || S.hidden || !L) return null;
   var flat = (S.mode === 'prone' || S.mode === 'crawl');
-  var h = L.heightPx * (flat ? 0.62 : 1.04);
-  var w = L.heightPx * (flat ? 0.92 : 0.60);
-  var sx = W / 2 + S.x;
-  var sy = L.racY + S.z * ST;
+  var h = L.heightPx * ZOOM * (flat ? 0.62 : 1.04);
+  var w = L.heightPx * ZOOM * (flat ? 0.92 : 0.60);
+  var sx = W / 2 + S.x * ZOOM;
+  var sy = L.racY + S.z * ST * ZOOM;
   return { x: +sx.toFixed(1), y: +sy.toFixed(1),
            left: +(sx - w / 2).toFixed(1), right: +(sx + w / 2).toFixed(1),
            top: +(sy - h).toFixed(1), bottom: +(sy + 6).toFixed(1) };
@@ -4932,6 +6121,9 @@ api.debug = function(){
            pit: L ? +L.pitR.toFixed(0) : 0, pitry: L ? +L.pitRY.toFixed(0) : 0,
            sx: +(W / 2 + S.x).toFixed(0), sy: L ? +(L.racY + S.z * ST).toFixed(0) : 0,
            home: L ? +L.homeX.toFixed(0) : 0, warm: L ? +L.warmX.toFixed(0) : 0,
+           zoom: +ZOOM.toFixed(2), room: ROOM.on, roomSpin: ROOM.spin, outfit: api.outfit,
+           tentX: (L && L.tentX !== undefined) ? +L.tentX.toFixed(0) : -1,
+           texCache: Object.keys(texCache).length,
            frames: frames, T: +T.toFixed(2), anim: cur ? +cur.time.toFixed(2) : -1, hidden: S.hidden, task: S.task,
            bubbles: bubbles.length, ready: api.ready,
            light: { fire: +fireLight.intensity.toFixed(0), fp: fireLight.position.toArray().map(function(v){return +v.toFixed(1)}),
@@ -4963,12 +6155,29 @@ new GLTFLoader().load('./character.glb', function(gltf){
   var size = new THREE.Vector3();
   box.getSize(size);
   if(size.y > 0.05){ modelH = size.y; modelMinY = box.min.y; }
+  /* 기하 형상 자체의 높이 — 캠핑장 배율(modelH)과 달라서 옷장 배율 보정에 쓴다 */
+  var vb = new THREE.Box3();
+  model.traverse(function(o){
+    if((o.isMesh || o.isSkinnedMesh) && o.geometry){
+      if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if(o.geometry.boundingBox) vb.union(o.geometry.boundingBox);
+    }
+  });
+  var vsz = new THREE.Vector3(); vb.getSize(vsz);
+  modelVisH = vsz.y > 0.05 ? vsz.y : 2.44;
 
   holder.add(model);
   mixer = new THREE.AnimationMixer(model);
   gltf.animations.forEach(function(clip){ actions[clip.name] = mixer.clipAction(clip); });
   headBone = model.getObjectByName('head') || null;
   mixer.addEventListener('finished', onFinished);
+
+  /* 복장 — 재질 수집 · 3D 소품 · 저장된 코디 입히기 */
+  collectCloth();
+  buildProps();
+  var savedFit = 'camp';
+  try { savedFit = window.localStorage.getItem('cf_outfit') || 'camp'; } catch(e){}
+  if(!setOutfit(savedFit)) setOutfit('camp');
 
   api.ready = true;
   api.loading = false;
