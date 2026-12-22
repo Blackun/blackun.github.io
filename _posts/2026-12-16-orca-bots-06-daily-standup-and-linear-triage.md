@@ -14,6 +14,7 @@ tags: [Orca-Bots-시리즈, Orca, Linear, Standup, Slack]
 > - ⑤ [Deploy watch · Webhook 봇 — 배포 직후 장애·포함 PR 요약과 웹훅 보안 챙기기](https://blackun.github.io/2026/12/15/orca-bots-05-deploy-watch-and-webhook/) (완료)
 > - ⑥ **Daily standup notes · Linear 이슈 트리아지 봇 — 워크트리·PR·이슈 활동을 자동 요약하고 중복 이슈 분류하기 (현재 글)**
 > - ⑦ [Dependency updates · Backlog cleanup 봇 — 취약점 패키지 PR을 자동 분류하고 오래된 이슈·중복 티켓 정리하기](https://blackun.github.io/2026/12/17/orca-bots-07-dependency-updates-and-backlog-cleanup/) (완료)
+> - ⑧ [Replies you owe · Email digest 봇 — 퇴근 전 밀린 Slack·Linear 답장과 답장 필요한 이메일만 골라내기](https://blackun.github.io/2026/12/22/orca-bots-08-replies-you-owe-and-email-digest/) (완료)
 
 아침에 출근해서 어제 뭘 했는지 떠올리는 일은 생각보다 시간이 걸립니다. 에이전트 몇 개를 워크트리마다 돌려 놓은 날이면 더 그렇습니다. 어느 워커가 어디까지 했고, 어떤 PR이 리뷰를 기다리고 있고, Linear 이슈는 뭐가 새로 들어왔는지 탭을 오가며 맞춰 봐야 하니까요.
 
